@@ -1,0 +1,606 @@
+/* ==========================================================================
+   Bajo el mismo paraguas — hoja de estilos propia
+   --------------------------------------------------------------------------
+   Orden de capas (de menor a mayor prioridad):
+     theme, base, components   → compartidas con Tailwind v4
+     escenas                   → composición de cada capítulo (versión estática)
+     utilities                 → utilidades de Tailwind (sm:, md:, lg:…)
+     movimiento                → solo con animación activa (html.movimiento)
+                                 y reglas de prefers-reduced-motion
+   Sin JavaScript o con movimiento reducido, la web es una secuencia de
+   láminas estáticas en orden: ese es el estado por defecto.
+   Los colores y tipografías vienen del @theme definido en index.html.
+   ========================================================================== */
+
+@layer theme, base, components, escenas, utilities, movimiento;
+
+/* ---------- Tipografías (alojadas en el proyecto, SIL OFL 1.1) ---------- */
+@font-face {
+  font-family: "Newsreader";
+  src: url("../assets/fonts/newsreader-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("../assets/fonts/newsreader-italic-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../assets/fonts/instrument-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("../assets/fonts/noto-serif-sc-subset.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- Animaciones propias ---------- */
+@keyframes brillo-gota {
+  0%, 100% { opacity: .55; transform: translate(-30%, -35%) scale(1); }
+  50%      { opacity: .95; transform: translate(-22%, -30%) scale(1.15); }
+}
+@keyframes invita-bajar {
+  0%, 100% { transform: translateY(0); opacity: .55; }
+  50%      { transform: translateY(.45rem); opacity: 1; }
+}
+@keyframes lluvia {
+  from { background-position: 0 0, 0 0; }
+  to   { background-position: -60px 600px, -30px 400px; }
+}
+@keyframes gota-cae {
+  0%   { transform: translateY(0) scale(.6); opacity: 0; }
+  12%  { opacity: 1; transform: translateY(0) scale(1); }
+  70%  { opacity: 1; }
+  100% { transform: translateY(440px) scale(1, 1.4); opacity: 0; }
+}
+@keyframes cargando {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -24; }
+}
+@keyframes reflejo-aceite {
+  0%, 100% { opacity: .22; }
+  50%      { opacity: .38; }
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+@layer base {
+  :root {
+    --alto-cabecera: 3.5rem;
+    --margen: 1.25rem;
+    color-scheme: light;
+  }
+
+  /* Modo oscuro (html[data-tema="oscuro"], lo pone main.js o el script del <head>).
+     Se cambian los mismos tokens del @theme: el fondo pasa a tinta china (玄) y el texto a marfil.
+     El cinabrio y el índigo se aclaran para mantener el contraste AA sobre fondo oscuro. */
+  :root[data-tema="oscuro"] {
+    color-scheme: dark;
+    --color-papel: #16181E;
+    --color-papel-claro: #1F232B;
+    --color-papel-sombra: #323744;
+    --color-tinta: #EFEAE0;
+    --color-tinta-suave: #B9B4AA;
+    --color-bermellon: #E8604B;
+    --color-indigo: #8DB4D2;
+    --color-bambu-oscuro: #C9A06A;
+  }
+  /* Las ilustraciones, el pie y la escena nocturna se dibujaron con los colores claros:
+     dentro de ellas se devuelven los valores del modo claro para que no se inviertan. */
+  :root[data-tema="oscuro"] :is(.lamina, .paso-taller > svg, .sprite, .creditos, .capitulo--lluvia) {
+    --color-papel: #FFFFFF;
+    --color-papel-claro: #F7F6F3;
+    --color-papel-sombra: #E7E4DE;
+    --color-tinta: #1E1D22;
+    --color-tinta-suave: #4A4A52;
+    --color-bermellon: #B22D23;
+    --color-indigo: #1D4E6E;
+    --color-bambu-oscuro: #7A4F2B;
+  }
+  html {
+    background: var(--color-papel, #FFFFFF);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-texto, system-ui, sans-serif);
+    color: var(--color-tinta, #1E1D22);
+    background: var(--color-papel, #FFFFFF);
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    transition: background-color .4s, color .4s; /* cambio suave entre modo claro y oscuro */
+  }
+  :lang(zh-Hans) {
+    font-family: var(--font-han, serif);
+    font-style: normal;
+    letter-spacing: .04em;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  a:hover { color: var(--color-bermellon, #B22D23); text-decoration-thickness: 2px; }
+  :focus-visible {
+    outline: 3px solid var(--color-bermellon, #B22D23);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  ::selection { background: var(--color-bermellon, #B22D23); color: var(--color-papel-claro, #F7F6F3); }
+  [tabindex="-1"]:focus { outline: none; }
+  code { font-size: .9em; }
+}
+
+/* ==========================================================================
+   COMPONENTES
+   ========================================================================== */
+@layer components {
+  /* Saltar al contenido */
+  .saltar {
+    position: fixed; left: var(--margen); top: .75rem; z-index: 100;
+    padding: .6rem 1rem; background: var(--color-tinta); color: var(--color-papel);
+    transform: translateY(-200%); transition: transform .2s;
+  }
+  .saltar:focus { transform: none; }
+
+  /* Sprite invisible pero disponible para <use>, degradados y patrones */
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  /* Cabecera */
+  .cabecera {
+    background: color-mix(in oklab, var(--color-papel, #FFFFFF) 88%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid color-mix(in oklab, var(--color-papel-sombra, #E7E4DE) 70%, transparent);
+  }
+  .marca { text-decoration: none; letter-spacing: -.01em; }
+  .marca:hover { color: var(--color-tinta); }
+  .marca:hover span { color: var(--color-tinta); }
+
+  .boton-menu {
+    display: inline-flex; align-items: center; gap: .55rem;
+    min-height: 2.75rem; padding: 0 .9rem;
+    border: 1px solid var(--color-tinta); border-radius: 999px;
+    font: 600 .875rem/1 var(--font-texto); letter-spacing: .02em;
+    background: transparent; color: var(--color-tinta); cursor: pointer;
+    transition: background-color .2s, color .2s;
+  }
+  .boton-menu:hover, .boton-menu[aria-expanded="true"] { background: var(--color-tinta); color: var(--color-papel); }
+
+  /* Móvil estrecho: el botón del índice queda solo con el icono para que quepa la cabecera.
+     El texto sigue ahí para los lectores de pantalla (oculto solo a la vista). */
+  @media (max-width: 39.99rem) {
+    .boton-menu { width: 2.75rem; padding: 0; justify-content: center; }
+    .boton-menu__texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+
+  /* Botón de modo claro / oscuro: luna en claro, sol en oscuro */
+  .boton-tema {
+    display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem;
+    border: 1px solid var(--color-tinta); border-radius: 999px;
+    background: transparent; color: var(--color-tinta); cursor: pointer;
+    transition: background-color .2s, color .2s;
+  }
+  .boton-tema:hover { background: var(--color-tinta); color: var(--color-papel); }
+  .boton-tema svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .boton-tema__sol { display: none; }
+  .boton-tema[aria-pressed="true"] .boton-tema__luna { display: none; }
+  .boton-tema[aria-pressed="true"] .boton-tema__sol { display: block; }
+  .boton-menu__icono, .boton-menu__icono::before {
+    display: block; width: 1rem; height: 1px; background: currentColor; position: relative;
+    transition: transform .25s;
+  }
+  .boton-menu__icono::before { content: ""; position: absolute; top: 5px; }
+  .boton-menu__icono { transform: translateY(-2.5px); }
+  .boton-menu[aria-expanded="true"] .boton-menu__icono { transform: rotate(45deg); }
+  .boton-menu[aria-expanded="true"] .boton-menu__icono::before { transform: translateY(-5px) rotate(-90deg); }
+
+  /* Menú: desplegable en móvil, en línea a partir de lg */
+  .menu { display: none; }
+  .js .menu.abierto, .no-js .menu {
+    display: block; position: absolute; inset: 100% 0 auto 0;
+    background: var(--color-papel); border-bottom: 1px solid var(--color-papel-sombra);
+    padding: .5rem var(--margen) 1.25rem;
+    max-height: calc(100svh - var(--alto-cabecera)); overflow-y: auto;
+  }
+  .no-js .menu { position: static; padding: 0; border: 0; }
+  .menu__lista { list-style: none; margin: 0; padding: 0; }
+  .menu__lista a {
+    display: flex; align-items: baseline; gap: .75rem;
+    padding: .8rem 0; border-bottom: 1px solid var(--color-papel-sombra);
+    font: 400 1.5rem/1.1 var(--font-titular); text-decoration: none;
+  }
+  .menu__lista a[aria-current="true"] { color: var(--color-bermellon); }
+  .menu__num { font: italic 400 .95rem/1 var(--font-titular); color: var(--color-bermellon); min-width: 1ch; }
+  @media (min-width: 64rem) {
+    .menu, .js .menu.abierto { display: block; position: static; padding: 0; border: 0; background: none; max-height: none; }
+    .menu__lista { display: flex; gap: 1.6rem; }
+    .menu__lista a { padding: .35rem 0; border: 0; font: 500 .85rem/1 var(--font-texto); letter-spacing: .01em; gap: .35rem; }
+    .menu__lista a:hover { text-decoration: underline; }
+    .menu__num { font-size: .8rem; }
+  }
+
+  /* Barra de progreso */
+  .progreso { height: 2px; background: transparent; }
+  .progreso__barra {
+    display: block; height: 100%; background: var(--color-bermellon);
+    transform-origin: 0 50%; transform: scaleX(var(--progreso, 0));
+  }
+
+  /* Botones */
+  .boton {
+    min-height: 2.75rem; padding: .55rem 1rem;
+    border: 1px solid var(--color-tinta); border-radius: 999px;
+    background: transparent; color: var(--color-tinta);
+    font: 600 .875rem/1 var(--font-texto); cursor: pointer;
+    transition: background-color .2s, color .2s, border-color .2s;
+  }
+  .boton:hover { border-color: var(--color-bermellon); color: var(--color-bermellon); }
+  .boton[aria-pressed="true"] { background: var(--color-tinta); color: var(--color-papel); border-color: var(--color-tinta); }
+  .camaras { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+  /* Cabeza de capítulo y textos */
+  .cabeza__num { font: italic 400 1rem/1 var(--font-titular); color: var(--color-bermellon); margin: 0 0 .5rem; }
+  .cabeza__titulo { font: 400 clamp(2.2rem, 8vw, 4.5rem)/.95 var(--font-titular); letter-spacing: -.015em; margin: 0; }
+  .antetitulo { font: 600 .75rem/1 var(--font-texto); letter-spacing: .14em; text-transform: uppercase; color: var(--color-tinta-suave); margin: 0 0 1rem; }
+  .han-grande { font-size: clamp(1.6rem, 6vw, 2.4rem); color: var(--color-bermellon); letter-spacing: .2em; line-height: 1; }
+  .frase { font: 400 clamp(1.25rem, 4.6vw, 1.75rem)/1.3 var(--font-titular); margin: 0; max-width: 30ch; }
+  .termino {
+    display: flex; align-items: baseline; gap: .6rem; margin: 0 0 .5rem;
+    font: 600 .8rem/1.2 var(--font-texto); letter-spacing: .12em; text-transform: uppercase; color: var(--color-indigo);
+  }
+  .termino [lang] { font-size: 1.5rem; letter-spacing: .1em; color: var(--color-bermellon); text-transform: none; }
+  .nota { font-size: .875rem; color: var(--color-tinta-suave); margin: 0; max-width: 46ch; }
+  .indicacion { margin-top: 2.5rem; font: 600 .75rem/1 var(--font-texto); letter-spacing: .14em; text-transform: uppercase; color: var(--color-tinta-suave); display: none; }
+  .indicacion::after { content: "↓"; display: block; margin-top: .5rem; font-size: 1.1rem; }
+
+  /* La gota */
+  .gota {
+    position: absolute; width: 2.6%; aspect-ratio: 1 / 1.08;
+    transform: translate(-50%, -50%);
+    border-radius: 48% 52% 50% 50% / 55% 55% 45% 45%;
+    background:
+      radial-gradient(circle at 52% 70%, rgba(255,255,255,.7), rgba(255,255,255,0) 48%),
+      radial-gradient(circle at 50% 42%, rgba(80,60,35,0) 52%, rgba(80,60,35,.42) 100%),
+      rgba(255,252,244,.22);
+    box-shadow:
+      inset 0 2px 2px rgba(255,255,255,.55),
+      inset 0 -2px 3px rgba(60,40,20,.3),
+      .06em .14em .18em rgba(40,25,10,.3);
+    font-size: clamp(4px, .8vmin, 9px);
+    pointer-events: none;
+  }
+  .gota::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 30%; height: 22%;
+    border-radius: 50%; background: rgba(255,255,255,.9);
+    transform: translate(-30%, -35%);
+  }
+  /* Sitio de la gota sobre el dibujo del paraguas (el mismo que GOTA en escenas.js) */
+  .gota--en-p { left: 76.75%; top: 52.25%; }
+
+  /* Pantalla de carga del visor */
+  .cargador {
+    position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: .9rem;
+    background: var(--color-papel-claro); transition: opacity .5s;
+  }
+  .cargador.oculto { opacity: 0; pointer-events: none; }
+  .cargador__varilla { width: min(60%, 16rem); overflow: visible; }
+  .cargador__fondo { stroke: var(--color-papel-sombra); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 4 8; }
+  .cargador__progreso {
+    stroke: var(--color-bermellon); stroke-width: 6; stroke-linecap: round;
+    stroke-dasharray: 188; stroke-dashoffset: calc(188 - 188 * var(--carga, 0));
+    transition: stroke-dashoffset .3s;
+  }
+  .cargador__texto { margin: 0; font: 500 .9rem/1 var(--font-texto); color: var(--color-tinta-suave); }
+  .cargador.error .cargador__texto { color: var(--color-bermellon); }
+
+  /* Créditos */
+  .creditos a { color: var(--color-papel); }
+  .creditos a:hover { color: var(--color-aceite); }
+  .creditos :focus-visible { outline-color: var(--color-aceite); }
+  .creditos__titulo { font: 400 1.5rem/1.1 var(--font-titular); margin: 0 0 1rem; }
+  .creditos__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .creditos p, .creditos li { font-size: .9rem; color: color-mix(in oklab, var(--color-papel) 82%, transparent); }
+}
+
+/* ==========================================================================
+   ESCENAS — versión estática (sin JS / movimiento reducido)
+   ========================================================================== */
+@layer escenas {
+  .capitulo { position: relative; overflow-x: clip; }
+  .escena {
+    display: grid; gap: 2rem; align-items: center;
+    max-width: 80rem; margin-inline: auto;
+    padding: 6rem var(--margen) 4rem;
+  }
+  @media (min-width: 64rem) {
+    .escena { grid-template-columns: 7fr 5fr; gap: 4rem; padding-inline: 2.5rem; }
+  }
+  .lamina { margin: 0; position: relative; }
+  .lamina > svg, .zoom { width: 100%; max-width: 44rem; margin-inline: auto; aspect-ratio: 1; display: block; }
+  .zoom { position: relative; }
+  .pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
+  .relato > .cabeza + .pasos { margin-top: 1.75rem; }
+
+  /* SVG: colores con los tokens del @theme */
+  .f-papel { fill: var(--color-papel); }
+  .mezcla { mix-blend-mode: multiply; }
+  .trazo-varillas-sup path { stroke: var(--color-bambu-oscuro); stroke-width: 2.5; opacity: .18; }
+  .borde-doblado { fill: none; stroke: var(--color-bambu); stroke-width: 22; opacity: .45; }
+  .borde-tinta { fill: none; stroke: var(--color-tinta); stroke-width: 4; }
+  .remate-base { fill: var(--color-bambu-oscuro); stroke: var(--color-tinta); stroke-width: 3; }
+  .remate { fill: var(--color-tinta-suave); }
+  .remate-hilo { fill: none; stroke: var(--color-bermellon); stroke-width: 5; }
+
+  /* 1 · La gota */
+  .capitulo--gota .escena { padding-top: 7rem; }
+  .capitulo--gota .relato { order: -1; }
+  .lamina--gota .zoom { max-width: 36rem; }
+
+  /* 2 · Debajo del papel */
+  .fondo-inferior { fill: var(--color-papel-claro); }
+  .sombra-motivo { opacity: .34; }
+  .parte--varillas path { stroke: var(--color-bambu-oscuro); stroke-width: 3; fill: none; }
+  .parte--tirantes path { stroke: var(--color-bambu); stroke-width: 7; stroke-linecap: round; fill: none; }
+  .parte--hilos path { stroke-width: 3.4; fill: none; stroke-linecap: round; }
+  .varilla-guia { stroke: var(--color-bermellon); stroke-width: 7; stroke-linecap: round; fill: none; }
+  .tuo-anillo { fill: var(--color-bambu); }
+  .tuo-cara { fill: #8A5A33; }
+  .tuo-eje { fill: var(--color-tinta); }
+  .borde-inferior { fill: none; stroke: var(--color-bambu-oscuro); stroke-width: 3; opacity: .5; }
+
+  /* 3 · El taller */
+  .escena--taller { display: block; max-width: none; padding-inline: 0; }
+  .cabeza--taller { max-width: 80rem; margin: 0 auto 3rem; padding-inline: var(--margen); }
+  @media (min-width: 64rem) { .cabeza--taller { padding-inline: 2.5rem; } }
+  .mesa { list-style: none; margin: 0; }
+  .paso-taller svg { width: 100%; height: auto; overflow: visible; display: block; }
+  .paso-taller__titulo { margin: 1.25rem 0 .4rem; font: 400 1.6rem/1.1 var(--font-titular); display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .paso-taller__titulo [lang] { color: var(--color-bermellon); font-size: 1.25rem; }
+  .paso-taller__texto { margin: 0; max-width: 34ch; }
+  .paso-taller__num {
+    position: relative; z-index: 1; margin: 0 0 -2.75rem;
+    font: italic 400 3rem/1 var(--font-titular); color: var(--color-bermellon);
+  }
+
+  /* Láminas del taller: colores planos, contorno de tinta y trazo "a mano" (filtro #a-mano) */
+  .a-mano { filter: url(#a-mano); }
+  .t-linea { stroke: var(--color-tinta); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .t-linea--gruesa { stroke-width: 3.5; }
+  .t-linea-fina { stroke: var(--color-tinta); stroke-width: 1.5; stroke-linejoin: round; }
+  .f-bambu { fill: var(--color-bambu); }
+  .f-bambu-claro { fill: #CDB27C; }
+  .f-bambu-oscuro { fill: var(--color-bambu-oscuro); }
+  .f-papel-claro { fill: var(--color-papel-claro); }
+  .f-tinta { fill: var(--color-tinta); }
+  .f-bermellon { fill: var(--color-bermellon); }
+  .f-verde { fill: var(--color-pino); }
+  .f-hierro { fill: #5B544C; }
+  .f-tuo { fill: #8A5A33; }
+  .f-tuo-tapa { fill: #A9875A; }
+  .f-sombra { fill: var(--color-tinta); opacity: .13; }
+  .sombra-suave { opacity: .45; }
+
+  /* La mesa común (símbolo #banco) */
+  .banco-sup { fill: #DCC9A3; }
+  .banco-frente { fill: #B9986A; }
+  .banco-canto { stroke: var(--color-tinta); stroke-width: 2; opacity: .55; }
+  .banco-veta { stroke: var(--color-bambu-oscuro); stroke-width: 1.2; stroke-dasharray: 260 60 140 90 320 40; opacity: .18; }
+  .f-agua { fill: #D9DDCF; }
+  .monte { fill: var(--color-papel-sombra); }
+
+  /* Piezas y herramientas */
+  .rama { fill: none; stroke: var(--color-bambu-oscuro); stroke-width: 4; stroke-linecap: round; }
+  .filo { stroke: var(--color-papel-claro); stroke-width: 2; opacity: .6; }
+  .tiras-borde path { fill: none; stroke: var(--color-tinta); stroke-width: 12; stroke-linecap: round; }
+  .tira { fill: none; stroke: var(--color-bambu); stroke-width: 8; stroke-linecap: round; }
+  .tira--clara { stroke: #CDB27C; }
+  .tira--roja { stroke: var(--color-bermellon); }
+  .brillo-bambu { stroke: #CDB27C; stroke-width: 3; stroke-linecap: round; }
+  .ranura { stroke: var(--color-tinta); stroke-width: 2.5; stroke-dasharray: 6 4; fill: none; }
+  .lupa-mango { stroke: var(--color-tinta); stroke-width: 10; stroke-linecap: round; }
+  .lupa-reflejo { fill: none; stroke: var(--color-tinta-suave); stroke-width: 1.5; opacity: .25; }
+  .lupa-hilo { stroke: var(--color-tinta); stroke-width: 1.5; stroke-dasharray: 3 4; }
+  .fibras { stroke: var(--color-bambu-oscuro); stroke-width: 1.5; stroke-dasharray: 2 4; opacity: .6; }
+  .agujeros circle { fill: var(--color-tinta); }
+  .viruta { fill: none; stroke: var(--color-bambu); stroke-width: 2; stroke-linecap: round; }
+  .arco { fill: none; stroke: var(--color-bambu-oscuro); stroke-width: 7; stroke-linecap: round; }
+  .cuerda { fill: none; stroke: var(--color-tinta); stroke-width: 1.6; }
+  .espiga { stroke: var(--color-tinta-suave); stroke-width: 6; stroke-linecap: round; }
+  .duelas { stroke: var(--color-bambu-oscuro); stroke-width: 1.5; opacity: .6; }
+  .aro { stroke: var(--color-bambu-oscuro); stroke-width: 7; }
+  .onda { fill: none; stroke: var(--color-tinta-suave); stroke-width: 1.4; stroke-linecap: round; }
+  .ranuras-tuo { stroke: var(--color-tinta); stroke-width: 1.5; opacity: .85; }
+  .eje-borde { stroke: var(--color-tinta); stroke-width: 11; stroke-linecap: round; }
+  .eje { stroke: var(--color-bambu); stroke-width: 7; stroke-linecap: round; }
+  .mango { stroke: var(--color-bambu-oscuro); stroke-width: 12; stroke-linecap: round; }
+  .atadura { stroke: var(--color-bermellon); stroke-width: 3; }
+  .varillas-armazon { fill: none; stroke: var(--color-bambu-oscuro); stroke-width: 4; stroke-linecap: round; }
+  .tirantes-armazon { stroke: var(--color-bambu); stroke-width: 3; stroke-linecap: round; }
+  .varilla-roja { stroke: var(--color-bermellon); stroke-width: 5; stroke-linecap: round; }
+  .puntas circle { fill: var(--color-tinta-suave); }
+  .varillas-cosido-borde { fill: none; stroke: var(--color-tinta); stroke-width: 10; stroke-linecap: round; }
+  .varillas-cosido { fill: none; stroke: var(--color-bambu); stroke-width: 7; stroke-linecap: round; }
+  .hilo { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .hilo--1 { stroke: var(--color-bermellon); } .hilo--2 { stroke: var(--color-pino); } .hilo--3 { stroke: var(--color-indigo); }
+  .hilo-suelto { fill: none; stroke: var(--color-bermellon); stroke-width: 2; }
+  .aguja { stroke: var(--color-tinta); stroke-width: 3; stroke-linecap: round; }
+  .ojo-aguja { fill: none; stroke: var(--color-tinta); stroke-width: 1.5; }
+  .vueltas { stroke: var(--color-papel-claro); stroke-width: 1; opacity: .5; }
+  .abanico { fill: var(--color-papel-sombra); opacity: .7; }
+  .hilo-borde { fill: none; stroke: var(--color-bermellon); stroke-width: 2.5; }
+  .marcas { stroke: var(--color-tinta); stroke-width: 1.5; }
+  .nudos circle { fill: var(--color-bermellon); stroke: var(--color-tinta); stroke-width: 1.5; }
+  /* Modo oscuro: los trazos de tinta que van sueltos sobre el fondo (sin una pieza clara detrás)
+     se aclaran para que no desaparezcan */
+  [data-tema="oscuro"] :is(.lupa-mango, .lupa-hilo, .aguja, .ojo-aguja, .cuerda, .marcas, .espiga) { stroke: #A8A29A; }
+
+  /* 4 · La cubierta */
+  .trazo-varillas-armazon path { stroke: var(--color-bambu-oscuro); stroke-width: 3; fill: none; }
+  .hilo-borde-sup { fill: none; stroke: var(--color-bambu-oscuro); stroke-width: 2; stroke-dasharray: 4 6; }
+  .capa-aceite { fill: var(--color-aceite); opacity: .16; mix-blend-mode: multiply; }
+  .banda { opacity: 0; mix-blend-mode: screen; }
+  .brillo { fill: none; stroke: #FFF8E6; stroke-width: 30; stroke-linecap: round; opacity: .28; mix-blend-mode: screen; }
+  .hoja { display: none; }
+  .hoja-papel { fill: var(--color-papel-claro); stroke: var(--color-papel-sombra); stroke-width: 2; }
+
+  /* 5 · La apertura */
+  .visor-marco { position: relative; }
+  .visor {
+    /* height: auto anula los 150px por defecto de model-viewer para que funcione aspect-ratio */
+    display: block; width: 100%; height: auto; aspect-ratio: 1; max-height: 80svh;
+    background: radial-gradient(circle at 50% 42%, var(--color-papel-claro), var(--color-papel) 70%);
+    --poster-color: transparent;
+    --progress-bar-color: transparent;
+  }
+  @media (min-width: 64rem) { .visor { aspect-ratio: 4 / 3.4; } }
+  .visor:focus-visible { outline: 3px solid var(--color-bermellon); outline-offset: 4px; }
+
+  /* 6 · La lluvia */
+  .lamina--cerca { display: none; }
+  .lamina--noche { position: relative; overflow: hidden; aspect-ratio: 4 / 5; max-height: 85svh; }
+  @media (min-width: 64rem) { .lamina--noche { aspect-ratio: 1; } }
+  /* overflow: visible deja ver el cielo, el suelo y las casas que pasan del viewBox (la figura ya recorta) */
+  .lamina--noche > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; overflow: visible; }
+  .noche-cielo { fill: var(--color-noche); }
+  .noche-casas { fill: #222A38; }
+  .noche-ventanas rect { fill: var(--color-aceite); opacity: .55; }
+  .noche-suelo { fill: #151B26; }
+  .noche-losas { stroke: #252E3D; stroke-width: 2; fill: none; }
+  .noche-reflejo { stroke: var(--color-papel); stroke-width: 3; stroke-linecap: round; opacity: .16; }
+  .persona-abrigo { fill: #2C3444; stroke: #0E1118; stroke-width: 2.5; stroke-linejoin: round; }
+  .persona-pierna { fill: #232A36; stroke: #0E1118; stroke-width: 2.5; stroke-linejoin: round; }
+  .persona-cabeza { fill: #2C3444; stroke: #0E1118; stroke-width: 2.5; }
+  .persona-pelo { fill: #161A22; }
+  .persona-luz { fill: none; stroke: #8C7A5E; stroke-width: 4; stroke-linecap: round; opacity: .7; }
+  .noche-eje { stroke: var(--color-bambu); stroke-width: 6; stroke-linecap: round; }
+  .noche-mango { stroke: var(--color-bambu-oscuro); stroke-width: 12; stroke-linecap: round; }
+  .noche-atadura { stroke: var(--color-bermellon); stroke-width: 3; }
+  .noche-cubierta { fill: var(--color-papel); stroke: var(--color-tinta); stroke-width: 3; stroke-linejoin: round; }
+  .noche-bajo { fill: var(--color-papel-sombra); stroke: var(--color-tinta); stroke-width: 2; stroke-linejoin: round; }
+  .noche-varillas { stroke: var(--color-bambu-oscuro); stroke-width: 2.5; opacity: .45; fill: none; }
+  .noche-rama { fill: none; stroke: var(--color-tinta); stroke-width: 3.5; stroke-linecap: round; }
+  .noche-hoja { fill: var(--color-pino); stroke: var(--color-tinta); stroke-width: 2; }
+  .noche-flor circle { fill: var(--color-papel-claro); stroke: var(--color-tinta); stroke-width: 1.5; }
+  .noche-centro circle { fill: var(--color-bermellon); }
+  .noche-nudos circle { fill: var(--color-bermellon); stroke: var(--color-tinta); stroke-width: 1.5; }
+  .noche-punta { fill: var(--color-tinta); }
+  .lluvia-capa {
+    position: absolute; inset: 0; pointer-events: none; opacity: .45;
+    background-image:
+      repeating-linear-gradient(100deg, transparent 0 22px, rgba(243,235,221,.35) 22px 23px, transparent 23px 60px),
+      repeating-linear-gradient(98deg, transparent 0 40px, rgba(243,235,221,.2) 40px 41px, transparent 41px 90px);
+    background-size: 120px 200px, 170px 260px;
+  }
+  .gota-cae { fill: var(--color-papel-claro); opacity: .9; transform-box: fill-box; transform-origin: 50% 0; }
+  .capitulo--lluvia { background: var(--color-noche); color: var(--color-papel); }
+  .capitulo--lluvia .cabeza__num { color: var(--color-aceite); }
+  .frase-final { font-size: clamp(1.9rem, 7vw, 4rem); line-height: 1.02; letter-spacing: -.015em; margin: 1.5rem 0 0; max-width: 16ch; }
+}
+
+/* ==========================================================================
+   MOVIMIENTO — solo con html.movimiento (JS activo y sin reduced-motion)
+   ========================================================================== */
+@layer movimiento {
+  .movimiento .indicacion { display: block; animation: invita-bajar 2.2s ease-in-out infinite; }
+  .movimiento .gota::after { animation: brillo-gota 3.2s ease-in-out infinite; }
+
+  /* Escenas fijadas a pantalla completa (capítulos 1, 2, 4 y 6, con la clase .escena--fija).
+     Primero van las reglas comunes y después las de cada capítulo. Como los selectores
+     tienen la misma forma (.movimiento .escena--fija > …), gana la que va después. */
+  .movimiento .escena--fija {
+    position: relative; display: block; height: 100svh; max-width: none; padding: 0; overflow: hidden;
+  }
+  .movimiento .escena--fija > .lamina { position: absolute; inset: 0; display: grid; place-items: center; }
+  .movimiento .escena--fija > .lamina > svg,
+  .movimiento .escena--fija .zoom { width: min(92vw, 80svh); max-width: none; }
+
+  .movimiento .escena--fija > .relato {
+    position: absolute; inset: auto 0 0 0; z-index: 2;
+    padding: 2.5rem var(--margen) calc(1.5rem + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--color-papel) 62%, transparent);
+  }
+  .movimiento .pasos { display: grid; gap: 0; }
+  .movimiento .pasos > .paso { grid-area: 1 / 1; }
+  .movimiento .relato > .cabeza + .pasos { margin-top: 1rem; }
+
+  /* Capítulo 1: gota en el tercio superior, título abajo */
+  .movimiento .escena--fija > .relato--gota {
+    inset: 0; display: grid; background: none; pointer-events: none;
+    padding: calc(var(--alto-cabecera) + 1.5rem) var(--margen) 0;
+  }
+  .movimiento .relato--gota .pasos { height: 100%; }
+  .movimiento .relato--gota .paso {
+    align-self: end; margin: 0 calc(var(--margen) * -1); padding: 4rem var(--margen) calc(1.5rem + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--color-papel) 66%, transparent);
+  }
+
+  /* Capítulo 6: fondo nocturno */
+  .movimiento .lamina--cerca { display: grid; background: var(--color-papel); }
+  .movimiento .escena--fija > .lamina--noche { display: block; aspect-ratio: auto; max-height: none; }
+  .movimiento .escena--fija > .lamina--noche > svg { width: 100%; height: 100%; }
+  .movimiento .escena--fija > .relato--lluvia { background: linear-gradient(to top, var(--color-noche) 55%, transparent); }
+  .movimiento .lluvia-capa { animation: lluvia .9s linear infinite; }
+  .movimiento .gota-cae { animation: gota-cae 2.6s cubic-bezier(.5, 0, .9, .6) 1s infinite; }
+  .movimiento .capa-aceite { animation: reflejo-aceite 6s ease-in-out infinite; }
+  .movimiento .cargador__fondo { animation: cargando 1.2s linear infinite; }
+  .movimiento .hoja { display: inline; }
+
+  /* Escritorio: texto en una columna estrecha a la derecha */
+  @media (min-width: 64rem) {
+    .movimiento .escena--fija > .lamina > svg,
+    .movimiento .escena--fija .zoom { width: min(86svh, 56vw); }
+    .movimiento .escena--fija > .relato {
+      inset: 0 0 0 auto; width: min(32rem, 36vw);
+      display: flex; flex-direction: column; justify-content: center;
+      padding: var(--alto-cabecera) 4vw 0 3.5rem;
+      background: linear-gradient(to left, var(--color-papel) 72%, transparent);
+    }
+    /* Cap. 1: título a la izquierda; la gota queda a la derecha (ver separacionGota() en escenas.js) */
+    .movimiento .escena--fija > .relato--gota { inset: 0; width: auto; display: grid; justify-content: stretch; padding: var(--alto-cabecera) 4vw 0; background: none; }
+    .movimiento .relato--gota .paso { align-self: center; justify-self: start; max-width: 44vw; margin: 0; padding: 0; background: none; }
+    .movimiento .relato--gota .paso:not(.paso--portada) { max-width: 26rem; }
+    /* Cap. 2: el eje sigue en el centro exacto; el paraguas se reduce para dejar sitio al texto */
+    .movimiento .escena--fija > .lamina--debajo > svg { width: min(80svh, 46vw); }
+    /* Cap. 4: la cubierta se desplaza a la izquierda, junto al texto */
+    .movimiento .escena--fija > .lamina--cubierta { justify-items: start; padding-left: 8vw; }
+    .movimiento .escena--fija > .lamina--cubierta > svg { width: min(82svh, 50vw); margin: 0; }
+    /* Cap. 6: escena nocturna a la izquierda (xMinYMid), frase a la derecha */
+    .movimiento .escena--fija > .lamina--noche > svg { width: 100%; margin: 0; }
+    .movimiento .escena--fija > .relato--lluvia { background: none; }
+
+    /* Capítulo 3: mesa horizontal */
+    .movimiento .escena--taller {
+      /* align-items: flex-start: la mesa, más ancha que la pantalla, empieza en el borde izquierdo
+         (centrada desbordaría por los dos lados y los primeros pasos quedarían fuera) */
+      height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+      padding: calc(var(--alto-cabecera) + 1rem) 0 2rem; overflow: hidden;
+    }
+    .movimiento .cabeza--taller { margin: 0 0 2.5rem; width: 100%; max-width: none; padding-inline: 4vw; }
+    .movimiento .mesa { display: flex; width: max-content; gap: 5vw; padding-inline: 4vw 12vw; }
+    /* Ancho limitado también por la altura, para que la lámina y su texto quepan en pantallas bajas */
+    .movimiento .paso-taller { width: min(30vw, 27rem, 52svh); flex: none; }
+  }
+}
+
+/* ---------- Preferencia de movimiento reducido ---------- */
+@layer movimiento {
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+    .lluvia-capa { opacity: .3; }
+    .gota-cae { opacity: 1; animation: none !important; }
+  }
+}
