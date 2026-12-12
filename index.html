@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bajo el mismo paraguas · Cómo se construye un paraguas chino de papel aceitado</title>
+  <meta name="description" content="Una historia contada con el scroll: cómo unas varillas de bambú y una cubierta de papel aceitado se convierten en un paraguas de Fenshui (Luzhou, Sichuan).">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    document.documentElement.classList.replace('no-js', 'js');
+    // Modo claro / oscuro antes de pintar la página (así no hay un destello del otro modo).
+    // Se usa el que eligió la persona con el botón; si no eligió, el de su sistema.
+    try {
+      const guardado = localStorage.getItem('tema');
+      if (guardado === 'oscuro' || (!guardado && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.dataset.tema = 'oscuro';
+      }
+    } catch (error) { /* sin localStorage: se queda en claro */ }
+  </script>
+  <!-- Tailwind CSS v4 (Play CDN) + sistema de diseño propio en @theme.
+       El @theme va en un bloque de datos (script type="text/plain") y se copia a un
+       <style type="text/tailwindcss"> antes de cargar Tailwind: así el HTML pasa el
+       validador del W3C, que no admite ese type en <style>. -->
+  <script type="text/plain" id="tema-tailwind">
+    @theme static {
+      --color-papel: #FFFFFF;
+      --color-papel-claro: #F7F6F3;
+      --color-papel-sombra: #E7E4DE;
+      --color-tinta: #1E1D22;
+      --color-tinta-suave: #4A4A52;
+      --color-bambu: #C29B57;
+      --color-bambu-oscuro: #7A4F2B;
+      --color-bermellon: #B22D23;
+      --color-aceite: #E2A632;
+      --color-indigo: #1D4E6E;
+      --color-pino: #2A6650;
+      --color-noche: #1B2230;
+
+      --font-titular: "Newsreader", "Noto Serif SC", Georgia, serif;
+      --font-texto: "Instrument Sans", "Noto Serif SC", system-ui, sans-serif;
+      --font-han: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    }
+  </script>
+  <script>
+    (() => {
+      const estilo = document.createElement('style');
+      estilo.setAttribute('type', 'text/tailwindcss');
+      estilo.textContent = document.getElementById('tema-tailwind').textContent;
+      document.head.append(estilo);
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+</head>
+<body class="bg-papel font-texto text-tinta antialiased">
+
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<!-- ───────── Cabecera y menú ───────── -->
+<header class="cabecera fixed inset-x-0 top-0 z-50">
+  <div class="mx-auto flex max-w-screen-2xl items-center justify-between gap-4 px-5 py-3 md:px-8 lg:px-10">
+    <a href="#gota" class="marca whitespace-nowrap font-titular text-base leading-none sm:text-xl">Bajo el mismo paraguas <span lang="zh-Hans" class="ml-1 hidden text-bermellon sm:inline">油纸伞</span></a>
+    <nav id="menu" class="menu lg:ml-auto" aria-label="Capítulos">
+      <ol class="menu__lista">
+        <li><a href="#gota"><span class="menu__num">1</span> La gota</a></li>
+        <li><a href="#debajo"><span class="menu__num">2</span> Debajo del papel</a></li>
+        <li><a href="#taller"><span class="menu__num">3</span> El taller</a></li>
+        <li><a href="#cubierta"><span class="menu__num">4</span> La cubierta</a></li>
+        <li><a href="#apertura"><span class="menu__num">5</span> La apertura</a></li>
+        <li><a href="#lluvia"><span class="menu__num">6</span> La lluvia</a></li>
+      </ol>
+    </nav>
+    <div class="flex items-center gap-2">
+      <button type="button" class="boton-tema" aria-pressed="false" aria-label="Modo oscuro">
+        <svg class="boton-tema__luna" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="boton-tema__sol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      </button>
+      <button type="button" class="boton-menu lg:hidden" aria-expanded="false" aria-controls="menu">
+        <span class="boton-menu__icono" aria-hidden="true"></span>
+        <span class="boton-menu__texto">Índice</span>
+      </button>
+    </div>
+  </div>
+  <div class="progreso" aria-hidden="true"><span class="progreso__barra"></span></div>
+</header>
+
+<!-- ───────── Recursos SVG compartidos (el mismo paraguas en toda la web) ───────── -->
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <symbol id="motivo" viewBox="-500 -500 1000 1000">
+<!--gen:motivo--><path d="M85.9 431.2L88.1 419.5L90.4 407.9L92.9 396.2L95.4 384.4L98.1 372.6L101 360.6L103.9 348.7L107.1 336.6L110.3 324.4L113.8 312.1L117.4 299.7L121.1 287.2L125 274.6L129.1 261.8L133.4 248.9L137.8 235.9L142.5 222.7L147.3 209.4L152.4 195.8L157.6 182.1L163 168.3L168.7 154.2L174.6 139.9L180.6 125.5L187 110.8L193.5 95.9L200.3 80.8L207.3 65.5L214.6 49.9L222.1 34.1L229.9 18.1L237.9 1.7L246.2 -14.8L254.7 -31.7L263.6 -48.8L272.7 -66.2L282.1 -84L291.7 -102L301.7 -120.3L312 -138.9L308 -141.1L297.6 -122.5L287.5 -104.3L277.6 -86.4L268 -68.7L258.7 -51.4L249.7 -34.3L241 -17.5L232.5 -0.9L224.3 15.3L216.4 31.3L208.6 47.1L201.2 62.6L194 77.9L187 93L180.3 107.9L173.8 122.5L167.5 136.9L161.4 151.2L155.6 165.2L149.9 179.1L144.5 192.8L139.2 206.3L134.2 219.7L129.4 232.9L124.7 246L120.2 258.9L115.9 271.7L111.8 284.3L107.8 296.9L104 309.3L100.4 321.6L96.9 333.8L93.6 346L90.4 358L87.4 370L84.5 381.9L81.7 393.7L79 405.5L76.5 417.2L74.1 428.8Z" fill="#1E1D22" stroke="#1E1D22" stroke-width="2" stroke-linejoin="round"/>
+<path d="M170.7 120.7L171.9 114.6L173.2 108.5L174.4 102.3L175.6 96L176.8 89.6L177.9 83.1L179 76.5L180.1 69.9L181 63.1L182 56.3L182.8 49.4L183.6 42.4L184.3 35.2L184.9 28L185.4 20.7L185.8 13.3L186.2 5.7L186.4 -1.9L186.5 -9.7L186.4 -17.5L186.3 -25.5L186 -33.6L185.6 -41.8L185 -50.1L184.3 -58.5L183.4 -67.1L182.4 -75.7L181.1 -84.5L179.8 -93.5L178.2 -102.5L176.4 -111.7L174.5 -121L172.4 -130.5L170 -140.1L167.5 -149.8L164.7 -159.6L161.7 -169.6L158.5 -179.8L155.1 -190.1L151.4 -200.5L148.6 -199.5L152.2 -189.1L155.5 -178.8L158.6 -168.7L161.5 -158.7L164.2 -148.9L166.6 -139.2L168.9 -129.7L170.9 -120.3L172.7 -111L174.4 -101.9L175.8 -92.8L177.1 -84L178.2 -75.2L179.2 -66.6L180 -58.1L180.6 -49.8L181.1 -41.5L181.4 -33.4L181.6 -25.4L181.7 -17.5L181.6 -9.7L181.4 -2L181.2 5.5L180.8 13L180.2 20.3L179.6 27.6L179 34.7L178.2 41.8L177.3 48.7L176.4 55.6L175.4 62.3L174.3 69L173.2 75.6L172.1 82.1L170.8 88.5L169.6 94.8L168.3 101L167 107.2L165.7 113.3L164.3 119.3Z" fill="#1E1D22" stroke="#1E1D22" stroke-width="2" stroke-linejoin="round"/>
+<path d="M126 282.6L129.8 281L133.5 279.4L137.2 277.8L140.9 276.2L144.6 274.6L148.2 272.9L151.9 271.2L155.5 269.5L159.1 267.7L162.7 265.9L166.3 264L169.9 262.1L173.4 260.2L177 258.3L180.5 256.2L184 254.2L187.5 252.1L191 249.9L194.5 247.7L198 245.4L201.4 243.1L204.9 240.7L208.3 238.3L211.8 235.8L215.2 233.2L218.6 230.6L222 227.9L225.4 225.1L228.8 222.3L232.2 219.4L235.6 216.4L239 213.3L242.4 210.2L245.8 206.9L249.1 203.6L252.5 200.3L255.9 196.8L259.2 193.2L262.6 189.6L265.9 185.8L264.1 184.2L260.7 187.8L257.3 191.4L253.9 194.9L250.5 198.3L247.1 201.6L243.7 204.8L240.3 208L236.9 211L233.5 214L230.1 216.9L226.7 219.7L223.3 222.5L219.9 225.1L216.5 227.8L213 230.3L209.6 232.8L206.2 235.2L202.7 237.5L199.3 239.8L195.8 242.1L192.3 244.2L188.8 246.4L185.3 248.4L181.8 250.5L178.3 252.4L174.8 254.4L171.3 256.2L167.7 258.1L164.2 259.9L160.6 261.6L157 263.3L153.4 265L149.8 266.7L146.1 268.3L142.5 269.9L138.8 271.4L135.1 273L131.4 274.5L127.7 276L124 277.4Z" fill="#1E1D22" stroke="#1E1D22" stroke-width="2" stroke-linejoin="round"/>
+<path d="M236 16.7L239 14.8L242.1 13L245.2 11.2L248.3 9.5L251.5 7.7L254.7 6L258 4.4L261.3 2.7L264.7 1.1L268.1 -0.4L271.5 -2L274.9 -3.5L278.4 -5L281.9 -6.5L285.4 -7.9L288.9 -9.4L292.4 -10.8L295.9 -12.1L299.5 -13.5L303 -14.8L306.6 -16.2L310.1 -17.5L313.7 -18.8L317.2 -20L320.7 -21.3L324.2 -22.5L327.7 -23.8L331.2 -25L334.6 -26.2L338.1 -27.4L341.5 -28.6L344.8 -29.8L348.2 -31L351.5 -32.1L354.7 -33.3L357.9 -34.5L361.1 -35.6L364.2 -36.8L367.3 -37.9L370.3 -39.1L369.7 -40.9L366.6 -39.8L363.5 -38.7L360.4 -37.6L357.2 -36.5L354 -35.4L350.7 -34.3L347.4 -33.2L344 -32.1L340.7 -30.9L337.3 -29.8L333.8 -28.6L330.3 -27.5L326.8 -26.3L323.3 -25.1L319.8 -23.9L316.3 -22.7L312.7 -21.5L309.1 -20.2L305.6 -18.9L302 -17.7L298.4 -16.4L294.8 -15L291.3 -13.7L287.7 -12.3L284.1 -10.9L280.6 -9.5L277.1 -8.1L273.6 -6.6L270.1 -5.1L266.6 -3.6L263.2 -2.1L259.8 -0.5L256.4 1.1L253.1 2.7L249.8 4.4L246.5 6.1L243.3 7.9L240.1 9.6L237 11.5L234 13.3Z" fill="#1E1D22" stroke="#1E1D22" stroke-width="2" stroke-linejoin="round"/>
+<path d="M136.6 199.2L135.8 197.7L135 196.3L134.3 194.8L133.5 193.4L132.7 192L132 190.6L131.2 189.2L130.4 187.8L129.7 186.4L129 185.1L128.2 183.8L127.5 182.5L126.7 181.2L126 179.9L125.3 178.6L124.6 177.4L123.9 176.1L123.2 174.9L122.5 173.7L121.8 172.5L121.2 171.3L120.5 170.1L119.9 168.9L119.2 167.7L118.6 166.6L118 165.4L117.4 164.2L116.8 163.1L116.2 162L115.7 160.8L115.1 159.7L114.6 158.6L114.1 157.5L113.6 156.3L113.1 155.2L112.6 154.1L112.2 153L111.8 151.9L111.3 150.8L110.9 149.7L109.1 150.3L109.4 151.5L109.8 152.6L110.2 153.8L110.6 154.9L111.1 156L111.5 157.2L112 158.4L112.5 159.5L113 160.7L113.5 161.8L114.1 163L114.6 164.2L115.2 165.4L115.7 166.5L116.3 167.7L116.9 168.9L117.5 170.1L118.2 171.3L118.8 172.6L119.4 173.8L120.1 175L120.7 176.3L121.4 177.5L122 178.8L122.7 180.1L123.4 181.3L124.1 182.6L124.8 183.9L125.5 185.3L126.2 186.6L126.9 188L127.6 189.3L128.3 190.7L129.1 192.1L129.8 193.5L130.5 194.9L131.2 196.4L132 197.8L132.7 199.3L133.4 200.8Z" fill="#1E1D22" stroke="#1E1D22" stroke-width="2" stroke-linejoin="round"/>
+<path d="M121.6 358L113.4 363.7L106 367.7L99 371L92.1 373.9L85.5 376.3L79 378.3L72.7 379.9L66.6 381.2L60.7 382.1L55 382.5L49.4 382.7L44 382.4L38.8 381.8L33.7 380.7L28.9 379.4L24.2 377.6L19.6 375.5L15.3 373L11.1 370.2L7 367.1L3.1 363.6L-0.6 359.8L-4.3 355.8L-7.8 351.4L-11.1 346.8L-14.4 342L-17.5 336.9L-20.6 331.7L-23.6 326.2L-26.5 320.5L-29.3 314.7L-32 308.7L-34.6 302.6L-37.2 296.3L-39.6 289.6L-41.6 282L-41.6 282L-34.5 278.5L-27.8 276.1L-21.3 274L-14.9 272.1L-8.6 270.3L-2.3 268.7L3.9 267.3L10 266.1L16 265L21.9 264.2L27.7 263.6L33.4 263.2L38.9 263.1L44.4 263.3L49.7 263.7L54.9 264.5L59.9 265.6L64.7 267L69.4 268.7L74 270.8L78.3 273.3L82.5 276.2L86.5 279.4L90.4 283L94 286.9L97.5 291.3L100.9 296L104 301.1L107 306.6L109.7 312.4L112.3 318.7L114.8 325.3L117 332.4L119 339.9L120.7 348.1L121.6 358Z" fill="#2A6650" stroke="#1E1D22" stroke-width="4" stroke-linejoin="round"/>
+<path d="M121.6 358L-22 291.1" stroke="#FAF5EA" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+<path d="M278.8 85.2L279.1 76.9L280.1 70L281.5 63.7L283 57.7L284.7 52L286.6 46.7L288.7 41.7L290.9 37L293.3 32.7L295.9 28.6L298.6 24.8L301.5 21.4L304.5 18.2L307.7 15.4L311.1 12.8L314.6 10.6L318.3 8.6L322.1 7L326.1 5.6L330.2 4.4L334.5 3.6L338.9 3L343.4 2.6L348 2.5L352.8 2.5L357.6 2.8L362.6 3.2L367.6 3.8L372.8 4.6L378 5.5L383.2 6.6L388.6 7.7L394 9.1L399.5 10.5L405.2 12.3L411.2 14.8L411.2 14.8L409.9 21.2L408.2 26.9L406.4 32.3L404.4 37.5L402.4 42.6L400.3 47.5L398.2 52.4L395.9 57.1L393.6 61.6L391.2 65.9L388.7 70.1L386.1 74.1L383.4 77.8L380.6 81.4L377.6 84.7L374.5 87.7L371.3 90.5L367.9 93L364.4 95.3L360.7 97.2L356.9 98.9L352.9 100.3L348.7 101.3L344.4 102.1L339.9 102.6L335.3 102.7L330.5 102.5L325.5 102.1L320.4 101.3L315.1 100.2L309.6 98.8L304 97.1L298.2 95L292.1 92.6L285.8 89.6L278.8 85.2Z" fill="#2A6650" stroke="#1E1D22" stroke-width="4" stroke-linejoin="round"/>
+<path d="M278.8 85.2L395.3 23.2" stroke="#FAF5EA" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+<path d="M207.8 -198.9L203.3 -204.4L200 -209.4L197.3 -214.3L194.9 -219L192.8 -223.6L191 -228.1L189.5 -232.5L188.2 -236.8L187.3 -241L186.6 -245.1L186.2 -249L186.1 -252.9L186.2 -256.7L186.7 -260.4L187.4 -264L188.3 -267.5L189.6 -270.9L191.1 -274.2L192.8 -277.4L194.8 -280.5L197 -283.5L199.5 -286.5L202.1 -289.4L205 -292.2L208.1 -294.9L211.3 -297.5L214.7 -300.1L218.3 -302.7L222 -305.2L225.8 -307.6L229.8 -310L233.8 -312.4L238 -314.7L242.4 -317L246.9 -319.2L252.2 -321.1L252.2 -321.1L255.1 -316.2L257.2 -311.6L259 -307.1L260.8 -302.6L262.4 -298.2L263.8 -293.8L265.2 -289.5L266.4 -285.2L267.5 -280.9L268.4 -276.7L269.2 -272.6L269.8 -268.6L270.2 -264.6L270.4 -260.7L270.4 -256.8L270.1 -253.1L269.7 -249.4L268.9 -245.8L268 -242.3L266.7 -238.9L265.2 -235.6L263.5 -232.4L261.4 -229.3L259.1 -226.3L256.5 -223.4L253.6 -220.7L250.5 -218L247.1 -215.4L243.4 -212.9L239.4 -210.5L235.1 -208.2L230.5 -206L225.7 -203.9L220.4 -202L214.7 -200.2L207.8 -198.9Z" fill="#2A6650" stroke="#1E1D22" stroke-width="4" stroke-linejoin="round"/>
+<path d="M207.8 -198.9L246.9 -306.4" stroke="#FAF5EA" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="339.3" cy="-143.8" rx="31.2" ry="22.8" transform="rotate(12 339.3 -143.8)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="313.1" cy="-120.2" rx="31.2" ry="22.8" transform="rotate(84 313.1 -120.2)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="282.6" cy="-137.8" rx="31.2" ry="22.8" transform="rotate(156 282.6 -137.8)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="289.9" cy="-172.3" rx="31.2" ry="22.8" transform="rotate(228 289.9 -172.3)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="325" cy="-176" rx="31.2" ry="22.8" transform="rotate(300 325 -176)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<path d="M318.4 -150.3L340 -151" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M318.2 -148.3L346.4 -142.3" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M317.5 -146.3L337 -136.8" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M312.9 -142.1L320.3 -121.8" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M310.9 -141.6L313.9 -113" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M308.8 -141.7L305.8 -120.3" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M303.4 -144.8L286.4 -131.5" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M302.3 -146.6L276 -134.9" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M301.7 -148.5L280.5 -144.8" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M303 -154.7L285.1 -166.8" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M304.4 -156.2L285.1 -177.6" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M306.1 -157.4L295.9 -176.5" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M312.3 -158.1L318.3 -178.8" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M314.2 -157.3L328.6 -182.2" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M315.8 -156L330.8 -171.6" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="315.6" cy="-146.5" r="4.2" fill="#C28A2C"/>
+<circle cx="310.8" cy="-143.4" r="4.2" fill="#C28A2C"/>
+<circle cx="305.3" cy="-145.3" r="4.2" fill="#C28A2C"/>
+<circle cx="303.4" cy="-150.7" r="4.2" fill="#C28A2C"/>
+<circle cx="306.5" cy="-155.6" r="4.2" fill="#C28A2C"/>
+<circle cx="312.2" cy="-156.2" r="4.2" fill="#C28A2C"/>
+<circle cx="316.2" cy="-152.2" r="4.2" fill="#C28A2C"/>
+<ellipse cx="168.2" cy="-194.7" rx="24.7" ry="18.1" transform="rotate(40 168.2 -194.7)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="141.1" cy="-188" rx="24.7" ry="18.1" transform="rotate(112 141.1 -188)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="126.3" cy="-211.7" rx="24.7" ry="18.1" transform="rotate(184 126.3 -211.7)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="144.3" cy="-233" rx="24.7" ry="18.1" transform="rotate(256 144.3 -233)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="170.1" cy="-222.6" rx="24.7" ry="18.1" transform="rotate(328 170.1 -222.6)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<path d="M156 -207.1L171.3 -199.6" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M155.1 -205.7L172.6 -191.1" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M153.9 -204.6L164 -190.8" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M149.1 -203.4L146.7 -186.5" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M147.5 -203.8L139 -182.7" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M146.1 -204.6L136 -190.8" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M143.5 -208.8L126.6 -205.9" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M143.4 -210.5L120.6 -212.1" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M143.7 -212.1L127.4 -217.3" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M146.9 -215.9L138.9 -231" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M148.4 -216.5L142.9 -238.6" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M150 -216.6L150 -233.7" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M154.6 -214.8L166.5 -227.1" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M155.6 -213.5L175 -225.6" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M156.3 -212.1L172.6 -217.3" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="152.6" cy="-205.5" r="4" fill="#C28A2C"/>
+<circle cx="148.1" cy="-205.1" r="4" fill="#C28A2C"/>
+<circle cx="145" cy="-208.5" r="4" fill="#C28A2C"/>
+<circle cx="145.7" cy="-212.9" r="4" fill="#C28A2C"/>
+<circle cx="149.6" cy="-215.2" r="4" fill="#C28A2C"/>
+<circle cx="153.8" cy="-213.6" r="4" fill="#C28A2C"/>
+<circle cx="155.2" cy="-209.2" r="4" fill="#C28A2C"/>
+<ellipse cx="266.7" cy="33.3" rx="28.6" ry="20.9" transform="rotate(-14 266.7 33.3)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="254.6" cy="63.3" rx="28.6" ry="20.9" transform="rotate(58 254.6 63.3)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="222.3" cy="61.1" rx="28.6" ry="20.9" transform="rotate(130 222.3 61.1)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="214.5" cy="29.7" rx="28.6" ry="20.9" transform="rotate(202 214.5 29.7)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="241.9" cy="12.6" rx="28.6" ry="20.9" transform="rotate(274 241.9 12.6)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<path d="M246.8 36.4L264.3 27.1" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M247.5 38.1L273.1 31.8" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M247.7 40L267.5 40" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M245.5 45.3L259.8 59.1" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M244.1 46.5L258.1 68.9" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M242.4 47.3L248.5 66.2" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M236.6 46.9L227.9 64.7" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M235.1 45.9L218.1 66.1" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M233.8 44.5L217.8 56.2" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M232.4 38.9L212.8 36.2" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M232.9 37.1L208.4 27.2" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M233.8 35.5L217.8 23.8" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M238.7 32.4L235.2 12.9" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M240.5 32.3L242.4 6" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M242.4 32.7L248.5 13.8" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="246" cy="40.6" r="4.1" fill="#C28A2C"/>
+<circle cx="243.3" cy="45.1" r="4.1" fill="#C28A2C"/>
+<circle cx="238" cy="45.7" r="4.1" fill="#C28A2C"/>
+<circle cx="234.3" cy="42" r="4.1" fill="#C28A2C"/>
+<circle cx="234.9" cy="36.8" r="4.1" fill="#C28A2C"/>
+<circle cx="239.3" cy="34" r="4.1" fill="#C28A2C"/>
+<circle cx="244.2" cy="35.7" r="4.1" fill="#C28A2C"/>
+<ellipse cx="289.3" cy="199" rx="22.1" ry="16.2" transform="rotate(25 289.3 199)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="267.4" cy="211.1" rx="22.1" ry="16.2" transform="rotate(97 267.4 211.1)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="249.1" cy="194.1" rx="22.1" ry="16.2" transform="rotate(169 249.1 194.1)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="259.7" cy="171.4" rx="22.1" ry="16.2" transform="rotate(241 259.7 171.4)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<ellipse cx="284.5" cy="174.5" rx="22.1" ry="16.2" transform="rotate(313 284.5 174.5)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<path d="M275.8 191.1L290.9 194.1" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M275.4 192.5L293.9 201.1" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M274.6 193.7L286.5 203.4" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M270.7 195.9L272.6 211.1" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M269.3 195.9L266.8 216.2" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M267.9 195.6L262.4 209.8" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M264.6 192.5L250.7 199" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M264.2 191.1L244.1 195" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M264.1 189.7L248.8 188.9" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M265.9 185.6L255.5 174.5" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M267.1 184.8L257.2 167" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M268.5 184.3L264.5 169.5" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M272.9 184.8L280.3 171.4" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M274.1 185.6L288 170.7" stroke="#B22D23" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M275 186.8L287.8 178.4" stroke="#B22D23" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="273.3" cy="193.3" r="3.9" fill="#C28A2C"/>
+<circle cx="269.5" cy="194.6" r="3.9" fill="#C28A2C"/>
+<circle cx="266" cy="192.5" r="3.9" fill="#C28A2C"/>
+<circle cx="265.6" cy="188.5" r="3.9" fill="#C28A2C"/>
+<circle cx="268.5" cy="185.6" r="3.9" fill="#C28A2C"/>
+<circle cx="272.5" cy="186" r="3.9" fill="#C28A2C"/>
+<circle cx="274.6" cy="189.5" r="3.9" fill="#C28A2C"/>
+<ellipse cx="370" cy="-40" rx="17.1" ry="11.5" transform="rotate(-30 370 -40)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<path d="M372.4 -41.4L383.1 -47.6" stroke="#B22D23" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="110" cy="150" rx="15.5" ry="10.5" transform="rotate(200 110 150)" fill="#FAF5EA" stroke="#1E1D22" stroke-width="3"/>
+<path d="M107.7 149.1L97.1 145.3" stroke="#B22D23" stroke-width="3" stroke-linecap="round"/><!--/gen:motivo-->
+    </symbol>
+    <pattern id="grano" patternUnits="userSpaceOnUse" width="160" height="160">
+      <image href="assets/img/grano.png" width="160" height="160"/>
+    </pattern>
+    <radialGradient id="luz" cx="0" cy="0" r="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFBF2"/>
+      <stop offset=".55" stop-color="#F6E6C6"/>
+      <stop offset="1" stop-color="#E2C48E"/>
+    </radialGradient>
+    <linearGradient id="banda-aceite" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#E2A632" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#E9B95A" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#E2A632" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="clip-cubierta"><circle r="490"/></clipPath>
+    <!-- Taller: trazo "a mano" (el ruido desplaza un poco los bordes) y la mesa común a los 8 pasos -->
+    <filter id="a-mano" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="ruido"/>
+      <feDisplacementMap in="SourceGraphic" in2="ruido" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- La mesa sobresale 60 unidades por cada lado: lo justo para tapar el hueco entre pasos
+         sin pintar encima de las sombras del dibujo de al lado -->
+    <g id="banco">
+      <rect class="banco-sup" x="-60" y="252" width="520" height="38"/>
+      <rect class="banco-frente" x="-60" y="290" width="520" height="50"/>
+      <path class="banco-canto" d="M-60 290H460"/>
+      <path class="banco-veta" d="M-60 264H460M-60 279H460M-60 312H460"/>
+    </g>
+    <radialGradient id="papel-arriba" cx="0" cy="0" r="490" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FAF2E2"/>
+      <stop offset=".7" stop-color="#F2E3C4"/>
+      <stop offset="1" stop-color="#E6CC98"/>
+    </radialGradient>
+    <symbol id="cubierta-superior" viewBox="-500 -500 1000 1000">
+      <circle r="490" fill="url(#papel-arriba)"/>
+      <rect x="-500" y="-500" width="1000" height="1000" fill="url(#grano)" clip-path="url(#clip-cubierta)" class="mezcla"/>
+      <g class="trazo-varillas-sup"><!--gen:varillas--><path d="M30 0L492 0M29.4 5.9L482.5 96M27.7 11.5L454.5 188.3M24.9 16.7L409.1 273.3M21.2 21.2L347.9 347.9M16.7 24.9L273.3 409.1M11.5 27.7L188.3 454.5M5.9 29.4L96 482.5M0 30L0 492M-5.9 29.4L-96 482.5M-11.5 27.7L-188.3 454.5M-16.7 24.9L-273.3 409.1M-21.2 21.2L-347.9 347.9M-24.9 16.7L-409.1 273.3M-27.7 11.5L-454.5 188.3M-29.4 5.9L-482.5 96M-30 0L-492 0M-29.4 -5.9L-482.5 -96M-27.7 -11.5L-454.5 -188.3M-24.9 -16.7L-409.1 -273.3M-21.2 -21.2L-347.9 -347.9M-16.7 -24.9L-273.3 -409.1M-11.5 -27.7L-188.3 -454.5M-5.9 -29.4L-96 -482.5M0 -30L0 -492M5.9 -29.4L96 -482.5M11.5 -27.7L188.3 -454.5M16.7 -24.9L273.3 -409.1M21.2 -21.2L347.9 -347.9M24.9 -16.7L409.1 -273.3M27.7 -11.5L454.5 -188.3M29.4 -5.9L482.5 -96"/><!--/gen:varillas--></g>
+      <use href="#motivo" width="1000" height="1000" x="-500" y="-500"/>
+      <circle r="478" class="borde-doblado"/>
+      <circle r="490" class="borde-tinta"/>
+      <circle r="30" class="remate-base"/>
+      <circle r="24" class="remate"/>
+      <circle r="12" class="remate-hilo"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main id="contenido" tabindex="-1">
+
+  <!-- ═════════ 1 · LA GOTA ═════════ -->
+  <section id="gota" class="capitulo capitulo--gota" aria-labelledby="titulo" tabindex="-1">
+    <div class="escena escena--fija escena--gota">
+      <div class="lamina lamina--gota" role="img" aria-label="Una gota de agua sobre un pétalo pintado en la cubierta de papel. Al alejarse, aparece el paraguas entero visto desde arriba, con una rama de flor de tung pintada.">
+        <div class="zoom" data-zoom>
+          <svg viewBox="-500 -500 1000 1000" class="block size-full" aria-hidden="true" focusable="false"><use href="#cubierta-superior" width="1000" height="1000" x="-500" y="-500"/></svg>
+          <span class="gota gota--en-p"></span>
+        </div>
+      </div>
+      <div class="relato relato--gota">
+        <ol class="pasos">
+          <li class="paso paso--portada">
+            <p class="antetitulo">Fenshui, Luzhou · Sichuan</p>
+            <h1 id="titulo" class="font-titular text-[clamp(2.6rem,11vw,6.5rem)] leading-[.92] tracking-tight">Bajo el mismo paraguas</h1>
+            <p class="mt-4 max-w-[26ch] text-lg sm:text-xl">Cómo se construye un paraguas chino de papel aceitado</p>
+            <p lang="zh-Hans" class="han-grande mt-3">油纸伞</p>
+            <p class="indicacion" aria-hidden="true">Baja despacio</p>
+          </li>
+          <li class="paso">
+            <p class="frase">Esto es papel de corteza, <span lang="zh-Hans">皮纸</span>. La gota no lo atraviesa.</p>
+          </li>
+          <li class="paso">
+            <p class="frase">Es la cubierta de un paraguas de Fenshui, en Luzhou (Sichuan). En chino, <span lang="zh-Hans">油纸伞</span>: paraguas de papel aceitado.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 2 · DEBAJO DEL PAPEL (escena principal: pin + scrub) ═════════ -->
+  <section id="debajo" class="capitulo capitulo--debajo" aria-labelledby="t-debajo" tabindex="-1">
+    <div class="escena escena--fija escena--debajo">
+      <figure class="lamina lamina--debajo">
+        <svg viewBox="-500 -500 1000 1000" class="vista-inferior" role="img" aria-labelledby="d-debajo">
+          <title id="d-debajo">El paraguas visto desde abajo: la luz atraviesa el papel y deja ver la sombra de la flor pintada; debajo, treinta y dos varillas de bambú, los tirantes, un anillo de hilo de seda de colores y la pieza central.</title>
+          <defs>
+            <mask id="mascara-cubierta" maskUnits="userSpaceOnUse" x="-500" y="-500" width="1000" height="1000">
+              <g fill="#fff"><!--gen:sectores--><path class="sector" d="M0 0L0 -500A500 500 0 0 1 353.6 -353.6Z"/><path class="sector" d="M0 0L353.6 -353.6A500 500 0 0 1 500 0Z"/><path class="sector" d="M0 0L500 0A500 500 0 0 1 353.6 353.6Z"/><path class="sector" d="M0 0L353.6 353.6A500 500 0 0 1 0 500Z"/><path class="sector" d="M0 0L0 500A500 500 0 0 1 -353.6 353.6Z"/><path class="sector" d="M0 0L-353.6 353.6A500 500 0 0 1 -500 0Z"/><path class="sector" d="M0 0L-500 0A500 500 0 0 1 -353.6 -353.6Z"/><path class="sector" d="M0 0L-353.6 -353.6A500 500 0 0 1 0 -500Z"/><!--/gen:sectores--></g>
+            </mask>
+          </defs>
+          <circle r="492" class="fondo-inferior"/>
+          <g class="cubierta-inferior" mask="url(#mascara-cubierta)">
+            <circle r="492" fill="url(#luz)"/>
+            <g class="sombra-motivo" transform="scale(-1 1)">
+              <use href="#motivo" width="1000" height="1000" x="-500" y="-500"/>
+            </g>
+            <rect x="-500" y="-500" width="1000" height="1000" fill="url(#grano)" clip-path="url(#clip-cubierta)" class="mezcla"/>
+          </g>
+          <g class="parte parte--varillas"><!--gen:varillas--><path d="M30 0L492 0M29.4 5.9L482.5 96M27.7 11.5L454.5 188.3M24.9 16.7L409.1 273.3M21.2 21.2L347.9 347.9M16.7 24.9L273.3 409.1M11.5 27.7L188.3 454.5M5.9 29.4L96 482.5M0 30L0 492M-5.9 29.4L-96 482.5M-11.5 27.7L-188.3 454.5M-16.7 24.9L-273.3 409.1M-21.2 21.2L-347.9 347.9M-24.9 16.7L-409.1 273.3M-27.7 11.5L-454.5 188.3M-29.4 5.9L-482.5 96M-30 0L-492 0M-29.4 -5.9L-482.5 -96M-27.7 -11.5L-454.5 -188.3M-24.9 -16.7L-409.1 -273.3M-21.2 -21.2L-347.9 -347.9M-16.7 -24.9L-273.3 -409.1M-11.5 -27.7L-188.3 -454.5M-5.9 -29.4L-96 -482.5M0 -30L0 -492M5.9 -29.4L96 -482.5M11.5 -27.7L188.3 -454.5M16.7 -24.9L273.3 -409.1M21.2 -21.2L347.9 -347.9M24.9 -16.7L409.1 -273.3M27.7 -11.5L454.5 -188.3M29.4 -5.9L482.5 -96"/><!--/gen:varillas--></g>
+          <g class="parte parte--hilos"><!--gen:hilos--><path d="M126.9 0L136.1 27.1M77.1 115.4L48.6 117.3M-48.6 117.3L-77.1 115.4M-136.1 27.1L-126.9 0M-89.8 -89.8L-77.1 -115.4M27.1 -136.1L48.6 -117.3M117.3 -48.6L136.1 -27.1M110.3 110.3L80.1 119.9M-28.1 141.4L-59.7 144.1M-144.1 59.7L-141.4 28.1M-119.9 -80.1L-110.3 -110.3M0 -156L28.1 -141.4M119.9 -80.1L144.1 -59.7M144 96.2L114.1 114.1M0 161.4L-33.8 169.9M-144 96.2L-149.1 61.8M-149.1 -61.8L-144 -96.2M-33.8 -169.9L0 -161.4M114.1 -114.1L144 -96.2" stroke="#B22D23"/><path d="M136.1 27.1L117.3 48.6M48.6 117.3L27.1 136.1M-77.1 115.4L-89.8 89.8M-126.9 0L-136.1 -27.1M-77.1 -115.4L-48.6 -117.3M48.6 -117.3L77.1 -115.4M136.1 -27.1L126.9 0M156 0L141.4 28.1M80.1 119.9L59.7 144.1M-59.7 144.1L-80.1 119.9M-141.4 28.1L-156 0M-110.3 -110.3L-80.1 -119.9M28.1 -141.4L59.7 -144.1M144.1 -59.7L141.4 -28.1M114.1 114.1L96.2 144M-33.8 169.9L-61.8 149.1M-149.1 61.8L-169.9 33.8M-144 -96.2L-114.1 -114.1M0 -161.4L33.8 -169.9M144 -96.2L149.1 -61.8" stroke="#2A6650"/><path d="M117.3 48.6L115.4 77.1M27.1 136.1L0 126.9M-89.8 89.8L-115.4 77.1M-136.1 -27.1L-117.3 -48.6M-48.6 -117.3L-27.1 -136.1M77.1 -115.4L89.8 -89.8M141.4 28.1L144.1 59.7M59.7 144.1L28.1 141.4M-80.1 119.9L-110.3 110.3M-156 0L-141.4 -28.1M-80.1 -119.9L-59.7 -144.1M59.7 -144.1L80.1 -119.9M141.4 -28.1L156 0M161.4 0L169.9 33.8M96.2 144L61.8 149.1M-61.8 149.1L-96.2 144M-169.9 33.8L-161.4 0M-114.1 -114.1L-96.2 -144M33.8 -169.9L61.8 -149.1M149.1 -61.8L169.9 -33.8" stroke="#E2A632"/><path d="M115.4 77.1L89.8 89.8M0 126.9L-27.1 136.1M-115.4 77.1L-117.3 48.6M-117.3 -48.6L-115.4 -77.1M-27.1 -136.1L0 -126.9M89.8 -89.8L115.4 -77.1M144.1 59.7L119.9 80.1M28.1 141.4L0 156M-110.3 110.3L-119.9 80.1M-141.4 -28.1L-144.1 -59.7M-59.7 -144.1L-28.1 -141.4M80.1 -119.9L110.3 -110.3M169.9 33.8L149.1 61.8M61.8 149.1L33.8 169.9M-96.2 144L-114.1 114.1M-161.4 0L-169.9 -33.8M-96.2 -144L-61.8 -149.1M61.8 -149.1L96.2 -144M169.9 -33.8L161.4 0" stroke="#1D4E6E"/><path d="M89.8 89.8L77.1 115.4M-27.1 136.1L-48.6 117.3M-117.3 48.6L-136.1 27.1M-115.4 -77.1L-89.8 -89.8M0 -126.9L27.1 -136.1M115.4 -77.1L117.3 -48.6M119.9 80.1L110.3 110.3M0 156L-28.1 141.4M-119.9 80.1L-144.1 59.7M-144.1 -59.7L-119.9 -80.1M-28.1 -141.4L0 -156M110.3 -110.3L119.9 -80.1M149.1 61.8L144 96.2M33.8 169.9L0 161.4M-114.1 114.1L-144 96.2M-169.9 -33.8L-149.1 -61.8M-61.8 -149.1L-33.8 -169.9M96.2 -144L114.1 -114.1" stroke="#F4ECDA"/><!--/gen:hilos--></g>
+          <g class="parte parte--tirantes"><!--gen:tirantes--><path d="M18 0L206 0M17.7 3.5L202 40.2M16.6 6.9L190.3 78.8M15 10L171.3 114.4M12.7 12.7L145.7 145.7M10 15L114.4 171.3M6.9 16.6L78.8 190.3M3.5 17.7L40.2 202M0 18L0 206M-3.5 17.7L-40.2 202M-6.9 16.6L-78.8 190.3M-10 15L-114.4 171.3M-12.7 12.7L-145.7 145.7M-15 10L-171.3 114.4M-16.6 6.9L-190.3 78.8M-17.7 3.5L-202 40.2M-18 0L-206 0M-17.7 -3.5L-202 -40.2M-16.6 -6.9L-190.3 -78.8M-15 -10L-171.3 -114.4M-12.7 -12.7L-145.7 -145.7M-10 -15L-114.4 -171.3M-6.9 -16.6L-78.8 -190.3M-3.5 -17.7L-40.2 -202M0 -18L0 -206M3.5 -17.7L40.2 -202M6.9 -16.6L78.8 -190.3M10 -15L114.4 -171.3M12.7 -12.7L145.7 -145.7M15 -10L171.3 -114.4M16.6 -6.9L190.3 -78.8M17.7 -3.5L202 -40.2"/><!--/gen:tirantes--></g>
+          <path class="varilla-guia" d="M30 0L492 0"/>
+          <g class="parte parte--tuo">
+            <circle r="34" class="tuo-anillo"/>
+            <circle r="22" class="tuo-cara"/>
+            <circle r="8" class="tuo-eje"/>
+          </g>
+          <circle r="492" class="borde-inferior"/>
+        </svg>
+      </figure>
+      <div class="relato relato--debajo">
+        <header class="cabeza">
+          <p class="cabeza__num">Capítulo 2</p>
+          <h2 id="t-debajo" class="cabeza__titulo">Debajo del papel</h2>
+        </header>
+        <ol class="pasos">
+          <li class="paso"><p class="frase">Desde abajo, el papel deja pasar la luz. Lo que lo sostiene es bambú.</p></li>
+          <li class="paso"><p class="termino"><span lang="zh-Hans">伞骨</span> varillas</p><p class="frase">Tiras largas de bambú que salen del centro y llegan hasta el borde.</p></li>
+          <li class="paso"><p class="termino"><span lang="zh-Hans">伞衬</span> tirantes</p><p class="frase">Varillas más cortas. Empujan las largas hacia fuera cuando el paraguas se abre.</p></li>
+          <li class="paso"><p class="termino"><span lang="zh-Hans">托</span> el centro</p><p class="frase">Una pieza de madera ranurada donde encajan todas las varillas.</p></li>
+          <li class="paso"><p class="frase">Sigamos una de ellas.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 3 · EL TALLER (desplazamiento horizontal) ═════════ -->
+  <section id="taller" class="capitulo capitulo--taller" aria-labelledby="t-taller" tabindex="-1">
+    <div class="escena escena--taller">
+      <header class="cabeza cabeza--taller">
+        <p class="cabeza__num">Capítulo 3</p>
+        <h2 id="t-taller" class="cabeza__titulo">El taller</h2>
+        <p class="mt-3 max-w-[38ch] text-base sm:text-lg">Una varilla, desde la caña hasta el armazón. En Fenshui, un paraguas pasa por más de noventa operaciones; aquí seguimos las de la estructura.</p>
+      </header>
+      <ol class="mesa grid gap-14 px-5 sm:grid-cols-2 sm:gap-x-10 md:px-8 lg:grid-cols-4 lg:px-10" data-mesa>
+
+        <li class="paso-taller">
+          <p class="anima paso-taller__num" aria-hidden="true">01</p>
+          <svg class="anima" viewBox="0 0 400 340" aria-hidden="true" focusable="false">
+            <path class="monte" d="M0 252V206Q40 170 82 188Q130 128 192 152Q252 108 312 160Q352 138 400 174V252Z"/>
+            <use href="#banco"/>
+            <g class="a-mano">
+              <ellipse class="f-sombra" cx="205" cy="262" rx="185" ry="9"/>
+              <rect class="f-bambu t-linea" x="34" y="190" width="340" height="64" rx="12"/>
+              <rect class="f-bambu-claro" x="46" y="198" width="318" height="11" rx="5.5"/>
+              <rect class="f-bambu-oscuro sombra-suave" x="42" y="238" width="324" height="11" rx="5.5"/>
+              <rect class="f-bambu-oscuro" x="146" y="188" width="7" height="68" rx="3"/>
+              <rect class="f-bambu-oscuro" x="262" y="188" width="7" height="68" rx="3"/>
+              <ellipse class="f-bambu-claro t-linea" cx="34" cy="222" rx="13" ry="32"/>
+              <ellipse class="f-bambu-oscuro" cx="34" cy="222" rx="7" ry="22"/>
+              <path class="rama" d="M372 216C390 190 396 160 388 126"/>
+              <path class="f-verde t-linea-fina" d="M388 150q-42-12-62-46q36 6 62 46z"/>
+              <path class="f-verde t-linea-fina" d="M390 132q12-40-4-78q24 30 4 78z"/>
+              <path class="f-verde t-linea-fina" d="M386 178q-36 12-68-6q36-14 68 6z"/>
+            </g>
+          </svg>
+          <h3 class="anima paso-taller__titulo"><span lang="zh-Hans">楠竹</span> Bambú moso</h3>
+          <p class="anima paso-taller__texto">El bambú tiene al menos tres años. Se corta en el monte, a unos 800 metros de altitud.</p>
+        </li>
+
+        <li class="paso-taller">
+          <p class="anima paso-taller__num" aria-hidden="true">02</p>
+          <svg class="anima" viewBox="0 0 400 340" aria-hidden="true" focusable="false">
+            <use href="#banco"/>
+            <g class="a-mano">
+              <ellipse class="f-sombra" cx="118" cy="259" rx="52" ry="7"/>
+              <ellipse class="f-sombra" cx="286" cy="259" rx="104" ry="7"/>
+              <g transform="rotate(-10 112 254)">
+                <path class="f-bambu t-linea" d="M84 254V120q0-6 6-6h22v140z"/>
+                <rect class="f-bambu-claro" x="90" y="124" width="6" height="122" rx="3"/>
+                <path class="t-linea" d="M84 186h28"/>
+              </g>
+              <g transform="rotate(10 118 254)">
+                <path class="f-bambu t-linea" d="M118 254V114h22q6 0 6 6v134z"/>
+                <rect class="f-bambu-claro" x="119" y="116" width="8" height="136"/>
+                <path class="t-linea" d="M118 186h28"/>
+              </g>
+              <path class="f-hierro t-linea" d="M100 56h32l-3 78-13 10-13-10z"/>
+              <path class="filo" d="M106 128l10 8 10-8"/>
+              <path class="f-bambu-oscuro t-linea" d="M132 60h58a7 7 0 0 1 0 14h-58z"/>
+              <g class="tiras-borde">
+                <path d="M196 248L382 244M196 246L380 230M196 244L376 216M196 242L370 202M196 240L362 188M196 238L352 174"/>
+              </g>
+              <path class="tira tira--clara" d="M196 248L382 244"/>
+              <path class="tira" d="M196 246L380 230"/>
+              <path class="tira tira--clara" d="M196 244L376 216"/>
+              <path class="tira" d="M196 242L370 202"/>
+              <path class="tira tira--clara" d="M196 240L362 188"/>
+              <path class="tira tira--roja" d="M196 238L352 174"/>
+            </g>
+          </svg>
+          <h3 class="anima paso-taller__titulo">La caña se abre</h3>
+          <p class="anima paso-taller__texto">La caña se parte a lo largo en tiras del mismo ancho.</p>
+        </li>
+
+        <li class="paso-taller">
+          <p class="anima paso-taller__num" aria-hidden="true">03</p>
+          <svg class="anima" viewBox="0 0 400 340" aria-hidden="true" focusable="false">
+            <use href="#banco"/>
+            <g class="a-mano">
+              <ellipse class="f-sombra" cx="200" cy="261" rx="182" ry="6"/>
+              <rect class="f-bambu t-linea" x="22" y="236" width="356" height="15" rx="7.5"/>
+              <path class="brillo-bambu" d="M32 241H368"/>
+              <path class="ranura" d="M150 244h90"/>
+              <path class="f-hierro t-linea" d="M240 240l46-40 10 8-44 38z"/>
+              <path class="f-bambu-oscuro t-linea" d="M292 204l30-26a7 7 0 0 1 10 10l-30 26z"/>
+              <path class="lupa-hilo" d="M195 236L164 192"/>
+              <path class="lupa-mango" d="M200 172L232 208"/>
+              <circle class="f-papel-claro t-linea t-linea--gruesa" cx="150" cy="118" r="72"/>
+              <circle class="lupa-reflejo" cx="150" cy="118" r="63"/>
+              <rect class="f-bambu t-linea" x="92" y="100" width="116" height="50" rx="8"/>
+              <path class="f-bambu-oscuro" d="M100 100h100a8 8 0 0 1 8 8v5H92v-5a8 8 0 0 1 8-8z"/>
+              <path class="f-papel-claro t-linea" d="M137 99l13 27 13-27z"/>
+              <path class="fibras" d="M104 122v20M116 128v16M184 128v16M196 122v20"/>
+            </g>
+          </svg>
+          <h3 class="anima paso-taller__titulo"><span lang="zh-Hans">伞骨</span> La varilla</h3>
+          <p class="anima paso-taller__texto">Cada varilla lleva una ranura. El corte abre la piel del bambú sin atravesarla.</p>
+        </li>
+
+        <li class="paso-taller">
+          <p class="anima paso-taller__num" aria-hidden="true">04</p>
+          <svg class="anima" viewBox="0 0 400 340" aria-hidden="true" focusable="false">
+            <use href="#banco"/>
+            <g class="a-mano">
+              <ellipse class="f-sombra" cx="176" cy="263" rx="132" ry="7"/>
+              <rect class="f-bambu t-linea-fina" x="60" y="216" width="220" height="9" rx="4.5"/>
+              <rect class="f-bambu-claro t-linea-fina" x="60" y="224" width="220" height="9" rx="4.5"/>
+              <rect class="f-bambu t-linea-fina" x="60" y="232" width="220" height="9" rx="4.5"/>
+              <rect class="f-bambu-claro t-linea-fina" x="60" y="240" width="220" height="9" rx="4.5"/>
+              <rect class="f-bambu t-linea-fina" x="60" y="248" width="220" height="9" rx="4.5"/>
+              <g class="agujeros">
+                <circle cx="80" cy="220.5" r="2.4"/><circle cx="80" cy="228.5" r="2.4"/><circle cx="80" cy="236.5" r="2.4"/><circle cx="80" cy="244.5" r="2.4"/><circle cx="80" cy="252.5" r="2.4"/>
+                <circle cx="262" cy="228.5" r="2.4"/><circle cx="262" cy="236.5" r="2.4"/><circle cx="262" cy="244.5" r="2.4"/><circle cx="262" cy="252.5" r="2.4"/>
+              </g>
+              <path class="viruta" d="M240 212q-7-6 0-11q7 4 0 11M286 214q7-5 2-11"/>
+              <path class="arco" d="M196 136Q262 86 332 136"/>
+              <path class="cuerda" d="M198 134L262 142L330 134M256 139l12 6M256 145l12-4"/>
+              <path class="espiga" d="M262 74V212"/>
+              <path class="f-tinta" d="M258.5 208l3.5 11 3.5-11z"/>
+              <ellipse class="f-bambu-oscuro t-linea" cx="262" cy="68" rx="17" ry="8"/>
+            </g>
+          </svg>
+          <h3 class="anima paso-taller__titulo"><span lang="zh-Hans">伞衬</span> El tirante</h3>
+          <p class="anima paso-taller__texto">Los tirantes se igualan en la punta y se taladran con agujeros regulares.</p>
+        </li>
+
+        <li class="paso-taller">
+          <p class="anima paso-taller__num" aria-hidden="true">05</p>
+          <svg class="anima" viewBox="0 0 400 340" aria-hidden="true" focusable="false">
+            <use href="#banco"/>
+            <g class="a-mano">
+              <ellipse class="f-sombra" cx="166" cy="263" rx="120" ry="8"/>
+              <ellipse class="f-sombra" cx="332" cy="259" rx="44" ry="6"/>
+              <path class="f-bambu-claro t-linea" d="M52 142h226l-18 112H70z"/>
+              <path class="duelas" d="M90 142l6 112M128 142l3 112M166 142v112M204 142l-3 112M242 142l-6 112"/>
+              <path class="aro" d="M58 178h214M66 230h198"/>
+              <ellipse class="f-agua t-linea" cx="165" cy="142" rx="113" ry="18"/>
+              <path class="onda" d="M86 147q14-5 28 0M212 150q14-5 28 0M118 134q12-4 24 0M222 135q10-4 20 0"/>
+              <ellipse class="f-tuo-tapa t-linea" cx="165" cy="140" rx="38" ry="10"/>
+              <path class="ranuras-tuo" d="M165 130v6M165 144v6M127 140h8M195 140h8M139 133l6 3M185 147l6 3M191 133l-6 3M145 147l-6 3"/>
+              <path class="f-tuo t-linea" d="M302 206v40a30 9 0 0 0 60 0v-40"/>
+              <path class="ranuras-tuo" d="M310 214v33M318 216v34M326 216v35M334 216v35M342 216v35M350 215v34M356 213v31"/>
+              <ellipse class="f-tuo-tapa t-linea" cx="332" cy="206" rx="30" ry="9"/>
+              <ellipse class="f-tinta" cx="332" cy="206" rx="6" ry="2"/>
+            </g>
+          </svg>
+          <h3 class="anima paso-taller__titulo"><span lang="zh-Hans">托</span> El centro</h3>
+          <p class="anima paso-taller__texto">La pieza central se ranura en partes iguales y pasa al menos un día en agua antes del montaje.</p>
+        </li>
+
+        <li class="paso-taller">
+          <p class="anima paso-taller__num" aria-hidden="true">06</p>
+          <svg class="anima" viewBox="0 0 400 340" aria-hidden="true" focusable="false">
+            <use href="#banco"/>
+            <g class="a-mano">
+              <ellipse class="f-sombra" cx="200" cy="262" rx="64" ry="7"/>
+              <path class="eje-borde" d="M200 46V250"/>
+              <path class="eje" d="M200 46V250"/>
+              <path class="mango" d="M200 198V250"/>
+              <path class="atadura" d="M193 208h14M193 216h14M193 224h14"/>
+              <!-- Una línea por <path>: si todas salen del mismo punto en un solo path,
+                   el filtro #a-mano las hace desaparecer en algunos navegadores -->
+              <g class="tirantes-armazon">
+                <path d="M200 150L123 115.1"/><path d="M200 150L139.5 126.1"/><path d="M200 150L158.8 134.4"/><path d="M200 150L180.8 139.3"/>
+                <path d="M200 150L219.3 139.3"/><path d="M200 150L241.3 134.4"/><path d="M200 150L260.5 126.1"/><path d="M200 150L277 115.1"/>
+              </g>
+              <g class="varillas-armazon">
+                <path d="M200 50L60 170"/><path d="M200 50L90 190"/><path d="M200 50L165 214"/><path d="M200 50L235 214"/>
+                <path d="M200 50L275 205"/><path d="M200 50L310 190"/><path d="M200 50L340 170"/>
+              </g>
+              <path class="varilla-roja" d="M200 50L125 205"/>
+              <g class="puntas">
+                <circle cx="60" cy="170" r="3.5"/><circle cx="90" cy="190" r="3.5"/><circle cx="125" cy="205" r="3.5"/><circle cx="165" cy="214" r="3.5"/><circle cx="235" cy="214" r="3.5"/><circle cx="275" cy="205" r="3.5"/><circle cx="310" cy="190" r="3.5"/><circle cx="340" cy="170" r="3.5"/>
+              </g>
+              <rect class="f-tuo t-linea" x="186" y="40" width="28" height="16" rx="4"/>
+              <rect class="f-tuo t-linea" x="188" y="143" width="24" height="15" rx="4"/>
+            </g>
+          </svg>
+          <h3 class="anima paso-taller__titulo">El armazón</h3>
+          <p class="anima paso-taller__texto">Varillas, tirantes, centro y eje se montan en un armazón que ya se abre y se cierra.</p>
+        </li>
+
+        <li class="paso-taller">
+          <p class="anima paso-taller__num" aria-hidden="true">07</p>
+          <svg class="anima" viewBox="0 0 400 340" aria-hidden="true" focusable="false">
+            <use href="#banco"/>
+            <g class="a-mano">
+              <ellipse class="f-sombra" cx="200" cy="262" rx="112" ry="6"/>
+              <ellipse class="f-sombra" cx="352" cy="259" rx="30" ry="5"/>
+              <path class="varillas-cosido-borde" d="M207.8 103L230.5 18M221.2 110.8L283.4 48.6M229 124.2L314 101.5M229 139.8L314 162.5M221.2 153.2L283.4 215.4M207.8 161L230.5 246M192.2 161L169.5 246M178.8 153.2L116.6 215.4M171 139.8L86 162.5M171 124.2L86 101.5M178.8 110.8L116.6 48.6M192.2 103L169.5 18"/>
+              <path class="varillas-cosido" d="M207.8 103L230.5 18M221.2 110.8L283.4 48.6M229 124.2L314 101.5M229 139.8L314 162.5M221.2 153.2L283.4 215.4M207.8 161L230.5 246M192.2 161L169.5 246M178.8 153.2L116.6 215.4M171 139.8L86 162.5M171 124.2L86 101.5M178.8 110.8L116.6 48.6M192.2 103L169.5 18"/>
+              <path class="hilo hilo--3" d="M200 58L221.7 50.9L237 67.9L259.4 72.6L264.1 95L281.1 110.3L274 132L281.1 153.7L264.1 169L259.4 191.4L237 196.1L221.7 213.1L200 206L178.3 213.1L163 196.1L140.6 191.4L135.9 169L118.9 153.7L126 132L118.9 110.3L135.9 95L140.6 72.6L163 67.9L178.3 50.9L200 58Z"/>
+              <path class="hilo hilo--2" d="M200 74L217.6 66.3L229 81.8L248.1 83.9L250.2 103L265.7 114.4L258 132L265.7 149.6L250.2 161L248.1 180.1L229 182.2L217.6 197.7L200 190L182.4 197.7L171 182.2L151.9 180.1L149.8 161L134.3 149.6L142 132L134.3 114.4L149.8 103L151.9 83.9L171 81.8L182.4 66.3L200 74Z"/>
+              <path class="hilo hilo--1" d="M200 90L213.5 81.8L221 95.6L236.8 95.2L236.4 111L250.2 118.5L242 132L250.2 145.5L236.4 153L236.8 168.8L221 168.4L213.5 182.2L200 174L186.5 182.2L179 168.4L163.2 168.8L163.6 153L149.8 145.5L158 132L149.8 118.5L163.6 111L163.2 95.2L179 95.6L186.5 81.8L200 90Z"/>
+              <circle class="f-tuo t-linea" cx="200" cy="132" r="30"/>
+              <circle class="f-tuo-tapa t-linea-fina" cx="200" cy="132" r="13"/>
+              <circle class="f-tinta" cx="200" cy="132" r="4"/>
+              <path class="hilo-suelto" d="M334 38C388 70 384 170 352 214"/>
+              <path class="aguja" d="M272.7 90L334 38"/>
+              <circle class="ojo-aguja" cx="334" cy="38" r="3"/>
+              <rect class="f-bambu-oscuro t-linea-fina" x="330" y="214" width="44" height="8" rx="2"/>
+              <rect class="f-bermellon t-linea-fina" x="334" y="222" width="36" height="22"/>
+              <path class="vueltas" d="M334 229h36M334 236h36"/>
+              <rect class="f-bambu-oscuro t-linea-fina" x="330" y="244" width="44" height="8" rx="2"/>
+            </g>
+          </svg>
+          <h3 class="anima paso-taller__titulo"><span lang="zh-Hans">穿绞</span> El cosido</h3>
+          <p class="anima paso-taller__texto">Un hilo de seda pasa de varilla en varilla. En los paraguas cosidos por completo son más de 2.000 puntadas, con hilo de cinco colores.</p>
+        </li>
+
+        <li class="paso-taller">
+          <p class="anima paso-taller__num" aria-hidden="true">08</p>
+          <svg class="anima" viewBox="0 0 400 340" aria-hidden="true" focusable="false">
+            <g class="a-mano">
+              <path class="abanico" d="M200 300L45.4 82.9L95.3 64.7L147.1 53.7L200 50L252.9 53.7L304.7 64.7L354.6 82.9Z"/>
+              <path class="varillas-cosido-borde" d="M139 293L45.4 82.9M158.7 285.8L95.3 64.7M179.1 281.5L147.1 53.7M200 280L200 50M220.9 281.5L252.9 53.7M241.3 285.8L304.7 64.7M261 293L354.6 82.9"/>
+              <path class="varillas-cosido" d="M139 293L45.4 82.9M158.7 285.8L95.3 64.7M179.1 281.5L147.1 53.7M200 280L200 50M220.9 281.5L252.9 53.7M241.3 285.8L304.7 64.7M261 293L354.6 82.9"/>
+            </g>
+            <use href="#banco"/>
+            <g class="a-mano">
+              <path class="hilo-borde" d="M45.4 82.9L95.3 64.7L147.1 53.7L200 50L252.9 53.7L304.7 64.7L354.6 82.9"/>
+              <path class="marcas" d="M65.9 69L70.1 80.3M70.6 67.3L74.8 78.6M117.5 53.9L120 65.6M122.4 52.8L124.9 64.5M170.6 46L171.5 58M175.6 45.7L176.5 57.7M224.4 45.7L223.5 57.7M229.4 46L228.5 58M277.6 52.8L275.1 64.5M282.5 53.9L280 65.6M329.4 67.3L325.2 78.6M334.1 69L329.9 80.3"/>
+              <g class="nudos">
+                <circle cx="45.4" cy="82.9" r="5"/><circle cx="95.3" cy="64.7" r="5"/><circle cx="147.1" cy="53.7" r="5"/><circle cx="200" cy="50" r="5"/><circle cx="252.9" cy="53.7" r="5"/><circle cx="304.7" cy="64.7" r="5"/><circle cx="354.6" cy="82.9" r="5"/>
+              </g>
+              <path class="aguja" d="M354.6 82.9L390 118"/>
+            </g>
+          </svg>
+          <h3 class="anima paso-taller__titulo"><span lang="zh-Hans">网边</span> El borde</h3>
+          <p class="anima paso-taller__texto">El hilo recorre también el borde, en tramos iguales, y fija la distancia entre las puntas.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ═════════ 4 · LA CUBIERTA ═════════ -->
+  <section id="cubierta" class="capitulo capitulo--cubierta" aria-labelledby="t-cubierta" tabindex="-1">
+    <div class="escena escena--fija escena--cubierta">
+      <figure class="lamina lamina--cubierta">
+        <svg viewBox="-500 -500 1000 1000" role="img" aria-labelledby="d-cubierta">
+          <title id="d-cubierta">El paraguas visto desde arriba: el papel con la flor de tung cubre el armazón sector a sector y una capa de aceite le da brillo.</title>
+          <defs>
+            <mask id="mascara-papel" maskUnits="userSpaceOnUse" x="-500" y="-500" width="1000" height="1000">
+              <g fill="#fff" class="sectores-papel"><!--gen:sectores--><path class="sector" d="M0 0L0 -500A500 500 0 0 1 353.6 -353.6Z"/><path class="sector" d="M0 0L353.6 -353.6A500 500 0 0 1 500 0Z"/><path class="sector" d="M0 0L500 0A500 500 0 0 1 353.6 353.6Z"/><path class="sector" d="M0 0L353.6 353.6A500 500 0 0 1 0 500Z"/><path class="sector" d="M0 0L0 500A500 500 0 0 1 -353.6 353.6Z"/><path class="sector" d="M0 0L-353.6 353.6A500 500 0 0 1 -500 0Z"/><path class="sector" d="M0 0L-500 0A500 500 0 0 1 -353.6 -353.6Z"/><path class="sector" d="M0 0L-353.6 -353.6A500 500 0 0 1 0 -500Z"/><!--/gen:sectores--></g>
+            </mask>
+            <clipPath id="clip-hoja"><rect x="-150" y="-190" width="300" height="380" rx="4"/></clipPath>
+          </defs>
+          <g class="armazon-superior">
+            <g class="trazo-varillas-armazon"><!--gen:varillas--><path d="M30 0L492 0M29.4 5.9L482.5 96M27.7 11.5L454.5 188.3M24.9 16.7L409.1 273.3M21.2 21.2L347.9 347.9M16.7 24.9L273.3 409.1M11.5 27.7L188.3 454.5M5.9 29.4L96 482.5M0 30L0 492M-5.9 29.4L-96 482.5M-11.5 27.7L-188.3 454.5M-16.7 24.9L-273.3 409.1M-21.2 21.2L-347.9 347.9M-24.9 16.7L-409.1 273.3M-27.7 11.5L-454.5 188.3M-29.4 5.9L-482.5 96M-30 0L-492 0M-29.4 -5.9L-482.5 -96M-27.7 -11.5L-454.5 -188.3M-24.9 -16.7L-409.1 -273.3M-21.2 -21.2L-347.9 -347.9M-16.7 -24.9L-273.3 -409.1M-11.5 -27.7L-188.3 -454.5M-5.9 -29.4L-96 -482.5M0 -30L0 -492M5.9 -29.4L96 -482.5M11.5 -27.7L188.3 -454.5M16.7 -24.9L273.3 -409.1M21.2 -21.2L347.9 -347.9M24.9 -16.7L409.1 -273.3M27.7 -11.5L454.5 -188.3M29.4 -5.9L482.5 -96"/><!--/gen:varillas--></g>
+            <circle r="490" class="hilo-borde-sup"/>
+          </g>
+          <g class="papel-superior" mask="url(#mascara-papel)">
+            <use href="#cubierta-superior" width="1000" height="1000" x="-500" y="-500"/>
+          </g>
+          <g class="aceite" clip-path="url(#clip-cubierta)">
+            <circle r="490" class="capa-aceite"/>
+            <rect class="banda" x="-1100" y="-700" width="420" height="1400" fill="url(#banda-aceite)" transform="rotate(-18)"/>
+            <path class="brillo" d="M-430 -110A445 445 0 0 1 -110 -430"/>
+          </g>
+          <circle r="22" class="remate"/>
+          <g class="hoja">
+            <rect x="-150" y="-190" width="300" height="380" rx="4" class="hoja-papel"/>
+            <g clip-path="url(#clip-hoja)">
+              <use href="#motivo" width="1000" height="1000" x="-760" y="-470"/>
+            </g>
+          </g>
+        </svg>
+      </figure>
+      <div class="relato relato--cubierta">
+        <header class="cabeza">
+          <p class="cabeza__num">Capítulo 4</p>
+          <h2 id="t-cubierta" class="cabeza__titulo">La cubierta</h2>
+        </header>
+        <ol class="pasos">
+          <li class="paso"><p class="termino"><span lang="zh-Hans">绘画 · 印刷</span> el motivo</p><p class="frase">La flor se pinta a mano o se estampa con una piedra antes de que el papel llegue al armazón.</p></li>
+          <li class="paso"><p class="frase">Es una flor de tung, <span lang="zh-Hans">油桐花</span>. Del fruto del mismo árbol sale el aceite que vendrá después.</p></li>
+          <li class="paso"><p class="termino"><span lang="zh-Hans">糊纸</span> el papel</p><p class="frase">El papel de corteza cubre el armazón sector a sector, varilla por varilla.</p></li>
+          <li class="paso"><p class="termino"><span lang="zh-Hans">幌油</span> el aceite</p><p class="frase">Se aplica aceite de tung cocido, con el mismo grosor en toda la superficie. El papel deja de absorber el agua.</p></li>
+          <li class="paso"><p class="frase">Después, el paraguas se seca al aire libre.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 5 · LA APERTURA (modelo 3D) ═════════ -->
+  <section id="apertura" class="capitulo capitulo--apertura" aria-labelledby="t-apertura" tabindex="-1">
+    <div class="escena escena--apertura mx-auto grid max-w-screen-2xl gap-8 px-5 pb-20 pt-24 md:gap-10 md:px-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-10">
+      <div class="visor-marco lg:col-span-8">
+        <model-viewer id="visor" class="visor"
+          src="assets/models/paraguas.glb"
+          alt="Modelo 3D del paraguas abierto. Se puede girar para ver por debajo las varillas, los tirantes, el hilo de seda y la pieza central."
+          camera-controls
+          disable-zoom
+          touch-action="pan-y"
+          interaction-prompt="none"
+          camera-orbit="20deg 25deg 2.4m"
+          min-camera-orbit="auto 0deg auto"
+          max-camera-orbit="auto 172deg auto"
+          field-of-view="30deg"
+          interpolation-decay="160"
+          shadow-intensity="0.5"
+          shadow-softness="0.9"
+          exposure="1.05"
+          environment-image="neutral"
+          loading="eager">
+          <div class="cargador" slot="progress-bar" data-cargador role="status" aria-live="polite">
+            <svg class="cargador__varilla" viewBox="0 0 200 12" aria-hidden="true" focusable="false">
+              <path class="cargador__fondo" d="M6 6H194"/>
+              <path class="cargador__progreso" d="M6 6H194" data-cargador-barra/>
+            </svg>
+            <p class="cargador__texto"><span data-cargador-pct>0</span> % · Abriendo las varillas…</p>
+          </div>
+        </model-viewer>
+      </div>
+      <div class="relato relato--apertura lg:col-span-4">
+        <header class="cabeza anima">
+          <p class="cabeza__num">Capítulo 5</p>
+          <h2 id="t-apertura" class="cabeza__titulo">La apertura</h2>
+        </header>
+        <p class="anima frase mt-4">Ahora, entero. Gíralo y busca por debajo las piezas: varillas, tirantes, el centro, el hilo.</p>
+        <div class="anima camaras mt-6" role="group" aria-label="Puntos de vista del modelo">
+          <button type="button" class="boton" data-camara="20deg 25deg 2.4m" aria-pressed="true">Desde arriba</button>
+          <button type="button" class="boton" data-camara="20deg 150deg 2.35m" aria-pressed="false">Desde abajo</button>
+          <button type="button" class="boton" data-camara="90deg 86deg 2.4m" aria-pressed="false">De lado</button>
+        </div>
+        <p class="anima nota mt-6">Arrastra para girarlo o, con el visor seleccionado, usa las flechas del teclado.</p>
+        <p class="anima frase mt-6">Según el registro de patrimonio inmaterial de China, un paraguas de Fenshui aguanta más de 3.000 aperturas.</p>
+        <p class="anima nota mt-6">Modelo 3D hecho para este proyecto (2026), generado por código escrito con ayuda de IA. El número de varillas (32) es una interpretación.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ 6 · LA LLUVIA ═════════ -->
+  <section id="lluvia" class="capitulo capitulo--lluvia" aria-labelledby="t-lluvia" tabindex="-1">
+    <div class="escena escena--fija escena--lluvia">
+      <div class="lamina lamina--cerca" aria-hidden="true">
+        <div class="zoom" data-zoom-lluvia>
+          <svg viewBox="-500 -500 1000 1000" class="block size-full" focusable="false"><use href="#cubierta-superior" width="1000" height="1000" x="-500" y="-500"/></svg>
+          <span class="gota gota--en-p" data-gota-lluvia></span>
+        </div>
+      </div>
+      <figure class="lamina lamina--noche">
+        <svg viewBox="60 180 820 820" preserveAspectRatio="xMinYMid meet" role="img" aria-labelledby="d-lluvia">
+          <title id="d-lluvia">De noche, bajo la lluvia, una persona camina con el paraguas abierto. Del borde cae una gota.</title>
+          <defs>
+            <radialGradient id="resplandor" cx="500" cy="470" r="360" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#E2A632" stop-opacity=".32"/>
+              <stop offset="1" stop-color="#E2A632" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="charco" cx="500" cy="930" r="170" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#F4ECDA" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#F4ECDA" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect x="-1000" y="-1000" width="3000" height="3000" class="noche-cielo"/>
+          <!-- Casas al fondo, con alguna ventana encendida -->
+          <path class="noche-casas" d="M0 905V690L70 640L140 690V905ZM150 905V720L220 676L290 720V905ZM640 905V700L715 650L790 700V905ZM800 905V730L860 690L920 730V905ZM-160 905V700L-90 656L-20 700V905Z"/>
+          <g class="noche-ventanas">
+            <rect x="48" y="720" width="22" height="30"/><rect x="200" y="752" width="20" height="26"/><rect x="700" y="736" width="22" height="30"/><rect x="842" y="770" width="20" height="26"/>
+          </g>
+          <path class="noche-suelo" d="M-1000 905H2000V2000H-1000z"/>
+          <path class="noche-losas" d="M-1000 932H2000M-1000 962H2000M120 905L100 1000M330 905L320 1000M680 905L690 1000M880 905L900 1000"/>
+          <ellipse cx="500" cy="930" rx="230" ry="26" fill="url(#charco)"/>
+          <path class="noche-reflejo" d="M430 922h140M452 940h96M470 956h60"/>
+          <circle cx="500" cy="470" r="360" fill="url(#resplandor)"/>
+          <g class="a-mano">
+            <!-- El bastón va detrás de la persona, que está de espaldas -->
+            <path class="noche-eje" d="M500 262V640"/>
+            <!-- Persona de espaldas, caminando -->
+            <path class="persona-pierna" d="M452 816L440 896L466 900L480 816Z"/>
+            <path class="persona-pierna" d="M520 816L544 892L568 886L548 814Z"/>
+            <path class="persona-abrigo" d="M454 566Q500 548 546 566L564 700Q572 760 590 824L410 824Q428 760 436 700Z"/>
+            <path class="persona-luz" d="M462 572Q500 558 538 572"/>
+            <circle class="persona-cabeza" cx="500" cy="522" r="31"/>
+            <path class="persona-pelo" d="M470 516Q474 486 500 486Q528 486 531 516Q516 500 500 500Q484 500 470 516Z"/>
+            <!-- Paraguas -->
+            <path class="noche-cubierta" d="M210 440C300 330 400 270 500 258C600 270 700 330 790 440C700 420 600 414 500 414C400 414 300 420 210 440Z"/>
+            <path class="noche-bajo" d="M210 440C300 420 400 414 500 414C600 414 700 420 790 440C700 432 600 428 500 428C400 428 300 432 210 440Z"/>
+            <g class="noche-varillas">
+              <path d="M500 262L210 440"/><path d="M500 262L290 428"/><path d="M500 262L380 418"/><path d="M500 262L620 418"/><path d="M500 262L710 428"/><path d="M500 262L790 440"/>
+            </g>
+            <path class="noche-rama" d="M560 396Q610 366 690 334"/>
+            <path class="noche-hoja" d="M600 374q-6-26 18-38q4 26-18 38z"/>
+            <path class="noche-hoja" d="M664 346q16-20 40-12q-16 22-40 12z"/>
+            <g class="noche-flor">
+              <circle cx="636" cy="354" r="7"/><circle cx="648" cy="346" r="7"/><circle cx="650" cy="360" r="7"/><circle cx="640" cy="368" r="7"/><circle cx="628" cy="362" r="7"/>
+              <circle cx="682" cy="330" r="5.5"/><circle cx="692" cy="324" r="5.5"/><circle cx="694" cy="335" r="5.5"/><circle cx="686" cy="342" r="5.5"/><circle cx="677" cy="338" r="5.5"/>
+            </g>
+            <g class="noche-centro"><circle cx="640" cy="357" r="3.5"/><circle cx="686" cy="334" r="3"/></g>
+            <g class="noche-nudos">
+              <circle cx="210" cy="440" r="4"/><circle cx="290" cy="428" r="4"/><circle cx="380" cy="418" r="4"/><circle cx="620" cy="418" r="4"/><circle cx="710" cy="428" r="4"/><circle cx="790" cy="440" r="4"/>
+            </g>
+            <circle class="noche-punta" cx="500" cy="252" r="8"/>
+          </g>
+          <ellipse class="gota-cae" cx="789" cy="450" rx="6" ry="8"/>
+        </svg>
+        <span class="lluvia-capa" aria-hidden="true"></span>
+      </figure>
+      <div class="relato relato--lluvia">
+        <header class="cabeza">
+          <p class="cabeza__num">Capítulo 6</p>
+          <h2 id="t-lluvia" class="cabeza__titulo">La lluvia</h2>
+        </header>
+        <p class="frase-final font-titular">Más de noventa pasos para que esta gota no llegue.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ───────── Créditos ───────── -->
+<footer class="creditos bg-noche text-papel">
+  <div class="mx-auto grid max-w-screen-2xl gap-10 px-5 py-16 sm:grid-cols-2 md:px-8 lg:grid-cols-4 lg:px-10">
+    <section aria-labelledby="c-equipo">
+      <h2 id="c-equipo" class="creditos__titulo">Equipo</h2>
+      <ul class="creditos__lista">
+        <li>[INTEGRANTE 1]</li>
+        <li>[INTEGRANTE 2]</li>
+        <li>[INTEGRANTE 3]</li>
+        <li>[INTEGRANTE 4]</li>
+      </ul>
+      <p class="mt-4">Maquetación Web con Hojas de Estilo · Grado en Diseño Multimedia · UDIT, 2026/2027.</p>
+    </section>
+    <section aria-labelledby="c-fuentes">
+      <h2 id="c-fuentes" class="creditos__titulo">Fuentes</h2>
+      <ul class="creditos__lista">
+        <li><a href="https://www.ihchina.cn/project_details/14579">中国非物质文化遗产网: <span lang="zh-Hans">油纸伞制作技艺</span> (Ⅷ-140)</a></li>
+        <li><a href="http://www.news.cn/culture/20250217/1dce2fd1d61745a185fc6c38e5e0ace9/c.html">Xinhua, 17/02/2025</a></li>
+        <li><a href="https://www.chinanews.com.cn/m/tp/2016/06-17/7908123.shtml">China News Service, 17/06/2016</a></li>
+        <li><a href="https://en.people.cn/n3/2024/1114/c90000-20241887.html">People's Daily, 14/11/2024</a></li>
+        <li><a href="https://news.cgtn.com/news/2025-08-07/The-craftsmanship-of-Luzhou-oil-paper-umbrellas-1FDRfbQXv0Y/share_amp.html">CGTN, 07/08/2025</a></li>
+      </ul>
+    </section>
+    <section aria-labelledby="c-recursos">
+      <h2 id="c-recursos" class="creditos__titulo">Ilustración, 3D e IA</h2>
+      <p>Ilustraciones, motivo y modelo 3D generados por código a partir de una misma definición del paraguas (<code>tools/generar-recursos.mjs</code>). Son interpretaciones basadas en las fuentes, no reproducciones de piezas concretas.</p>
+      <p class="mt-4">Uso de IA: el código, los textos, los scripts que generan las ilustraciones y el modelo 3D, y la documentación se hicieron con ayuda de Claude (Anthropic), a partir del tema, el guion y la dirección de arte definidos por el grupo. No se usaron generadores de imágenes. La declaración completa está en el Documento de Diseño y en <code>docs/DECLARACION-IA.md</code>.</p>
+    </section>
+    <section aria-labelledby="c-tecnica">
+      <h2 id="c-tecnica" class="creditos__titulo">Técnica</h2>
+      <ul class="creditos__lista">
+        <li>Tipografías: Newsreader, Instrument Sans y Noto Serif SC (SIL Open Font License)</li>
+        <li>Tailwind CSS 4 · GSAP 3 + ScrollTrigger · Lenis · model-viewer</li>
+        <li><a href="https://github.com/AglexiAOS/bajo-el-mismo-paraguas">Repositorio en GitHub</a> · <a href="https://USUARIO.github.io/REPOSITORIO/">GitHub Pages</a></li>
+      </ul>
+    </section>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js" defer></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<script src="js/main.js" defer></script>
+<script src="js/escenas.js" defer></script>
+<script src="js/visor.js" defer></script>
+</body>
+</html>
