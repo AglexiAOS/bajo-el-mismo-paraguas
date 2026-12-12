@@ -97,8 +97,9 @@
     --color-bambu-oscuro: #C9A06A;
   }
   /* Las ilustraciones, el pie y la escena nocturna se dibujaron con los colores claros:
-     dentro de ellas se devuelven los valores del modo claro para que no se inviertan. */
-  :root[data-tema="oscuro"] :is(.lamina, .paso-taller > svg, .sprite, .creditos, .capitulo--lluvia) {
+     dentro de ellas se devuelven los valores del modo claro para que no se inviertan.
+     También la portada (.relato--gota), porque su texto va encima del papel del paraguas. */
+  :root[data-tema="oscuro"] :is(.lamina, .paso-taller > svg, .sprite, .creditos, .capitulo--lluvia, .relato--gota) {
     --color-papel: #FFFFFF;
     --color-papel-claro: #F7F6F3;
     --color-papel-sombra: #E7E4DE;
@@ -108,6 +109,8 @@
     --color-indigo: #1D4E6E;
     --color-bambu-oscuro: #7A4F2B;
   }
+  /* El color del texto se hereda ya calculado desde <body>: en la portada hay que volver a pedirlo */
+  :root[data-tema="oscuro"] .relato--gota { color: var(--color-tinta); }
   html {
     background: var(--color-papel, #FFFFFF);
     -webkit-text-size-adjust: 100%;
