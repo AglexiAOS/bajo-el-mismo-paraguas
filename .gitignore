@@ -1,0 +1,15 @@
+# En GitHub solo va la web. Esto se queda en local:
+docs/
+presentacion/
+tools/
+README.md
+ESTADO.md
+# recursos que la web no carga (los usan el documento y el generador)
+assets/fonts/noto-serif-sc-docs.woff2
+assets/img/cubierta.png
+assets/svg/motivo.svg
+
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
