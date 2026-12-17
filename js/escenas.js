@@ -68,6 +68,32 @@ function encadenarPasos(timeline, pasos) {
 }
 
 
+// ---------- Títulos con SplitText ----------
+// Las letras de cada título suben desde detrás de una máscara (mask: 'chars').
+// SplitText pone un aria-label con el título entero y oculta las letras sueltas
+// a los lectores de pantalla, así que se sigue leyendo la palabra completa.
+
+function animarTitulos() {
+  // Portada: nada más cargar la página.
+  const portada = SplitText.create('#titulo', { type: 'words,chars', mask: 'chars' });
+  gsap.from(portada.chars, { yPercent: 110, duration: 0.9, stagger: 0.03, ease: 'power3.out', delay: 0.15 });
+
+  // Capítulos 2 a 5: al entrar el capítulo en pantalla. El del 6 va dentro de su timeline.
+  document.querySelectorAll('.cabeza__titulo:not(#t-lluvia)').forEach((titulo) => {
+    const letras = SplitText.create(titulo, { type: 'words,chars', mask: 'chars' }).chars;
+    gsap.from(letras, {
+      yPercent: 110, duration: 0.7, stagger: 0.025, ease: 'power3.out',
+      scrollTrigger: {
+        trigger: titulo.closest('.capitulo'),
+        start: 'top 70%',
+        toggleActions: 'play none none reverse',
+        refreshPriority: -1, // se calcula después de las secciones fijadas que tiene encima
+      },
+    });
+  });
+}
+
+
 // ---------- Capítulo 1 · La gota ----------
 // Empezamos muy cerca de una gota y nos alejamos hasta ver el paraguas entero.
 
@@ -125,10 +151,8 @@ function animarDebajo() {
   const sombraFlor = seccion.querySelector('.sombra-motivo');
   const pasos = seccion.querySelectorAll('.paso');
 
-  // Para "dibujar" una línea: un trazo discontinuo tan largo como la línea (462)
-  // desplazado entero. Al bajar el desplazamiento a 0, la línea aparece.
-  const largoVarillaRoja = 462;
-  gsap.set(varillaRoja, { strokeDasharray: largoVarillaRoja, strokeDashoffset: largoVarillaRoja });
+  // DrawSVGPlugin: la varilla roja empieza sin dibujar (0 %) y se traza al final.
+  gsap.set(varillaRoja, { drawSVG: '0%' });
   gsap.set([varillas, tirantes, hilos], { opacity: 0.55 });
   gsap.set(tuo, { transformOrigin: '50% 50%' });
 
@@ -166,7 +190,7 @@ function animarDebajo() {
   // 0.8 → 1: todo se apaga y se dibuja una sola varilla en bermellón.
   tl.to(tuo, { scale: 1, opacity: 0.6, duration: 0.08 }, 0.8);
   tl.to([varillas, tirantes, hilos], { opacity: 0.22, duration: 0.08 }, 0.8);
-  tl.to(varillaRoja, { strokeDashoffset: 0, duration: 0.14, ease: 'power2.out' }, 0.82);
+  tl.to(varillaRoja, { drawSVG: '100%', duration: 0.14, ease: 'power2.out' }, 0.82);
 
   encadenarPasos(tl, [...pasos]);
 }
@@ -175,6 +199,20 @@ function animarDebajo() {
 // ---------- Capítulo 3 · El taller ----------
 // Escritorio: la mesa se mueve en horizontal mientras bajas.
 // Móvil: los pasos van uno debajo de otro y aparecen al entrar en pantalla.
+
+// Trazos de las láminas que se dibujan con DrawSVGPlugin al aparecer cada paso:
+// la varilla roja (06), el hilo que se cose (07) y el hilo del borde (08).
+const TRAZOS_TALLER = '.varilla-roja, .hilo, .hilo-suelto, .hilo-borde';
+
+// Cada paso: primero entran el número, la lámina y el texto; después se dibujan sus hilos.
+function aparecerPaso(paso, disparador, desplazamiento) {
+  const tl = gsap.timeline({ scrollTrigger: disparador });
+  tl.from(paso.querySelectorAll('.anima'), { autoAlpha: 0, y: desplazamiento, duration: 0.7, stagger: 0.08, ease: 'power2.out' });
+  const trazos = paso.querySelectorAll(TRAZOS_TALLER);
+  if (trazos.length) {
+    tl.from(trazos, { drawSVG: 0, duration: 1.1, stagger: 0.18, ease: 'power1.inOut' }, 0.35);
+  }
+}
 
 function animarTaller() {
   const seccion = document.querySelector('#taller');
@@ -189,6 +227,11 @@ function animarTaller() {
     // Lo que sobra de la mesa por la derecha es lo que hay que desplazarla.
     const sobrante = () => Math.max(0, mesa.scrollWidth - window.innerWidth);
 
+    // Snap: al dejar de hacer scroll, la mesa se recoloca para que un paso quede
+    // en el mismo sitio que el primero. Cada parada es el progreso (0 a 1) que lo consigue.
+    const paradas = () => [...pasos].map((paso) =>
+      gsap.utils.clamp(0, 1, (paso.offsetLeft - pasos[0].offsetLeft) / sobrante()));
+
     const recorridoHorizontal = gsap.to(mesa, {
       x: () => -sobrante(),
       ease: 'none',
@@ -199,34 +242,34 @@ function animarTaller() {
         pin: seccion.querySelector('.escena'),
         scrub: 0.6,
         invalidateOnRefresh: true,
+        snap: {
+          snapTo: (progreso) => gsap.utils.snap(paradas(), progreso),
+          duration: { min: 0.25, max: 0.7 },
+          delay: 0.15,
+          ease: 'power1.inOut',
+        },
       },
     });
 
     // Cada paso aparece cuando entra por la derecha.
     // containerAnimation: el "trigger" se mide dentro del movimiento horizontal.
     pasos.forEach((paso) => {
-      gsap.from(paso.querySelectorAll('.anima'), {
-        autoAlpha: 0, y: 36, duration: 0.7, stagger: 0.08, ease: 'power2.out',
-        scrollTrigger: {
-          trigger: paso,
-          containerAnimation: recorridoHorizontal,
-          start: 'left 78%',
-          toggleActions: 'play none none reverse',
-        },
-      });
+      aparecerPaso(paso, {
+        trigger: paso,
+        containerAnimation: recorridoHorizontal,
+        start: 'left 78%',
+        toggleActions: 'play none none reverse',
+      }, 36);
     });
   });
 
   medidas.add('(max-width: 63.99rem)', () => {
     pasos.forEach((paso) => {
-      gsap.from(paso.querySelectorAll('.anima'), {
-        autoAlpha: 0, y: 40, duration: 0.7, stagger: 0.1, ease: 'power2.out',
-        scrollTrigger: {
-          trigger: paso,
-          start: 'top 82%',
-          toggleActions: 'play none none reverse',
-        },
-      });
+      aparecerPaso(paso, {
+        trigger: paso,
+        start: 'top 82%',
+        toggleActions: 'play none none reverse',
+      }, 40);
     });
   });
 }
@@ -284,13 +327,14 @@ function animarCubierta() {
 
 
 // ---------- Capítulo 5 · La apertura ----------
-// El modelo 3D y sus textos aparecen al entrar (toggleActions, sin scrub).
-// La pantalla de carga y las cámaras están en visor.js.
+// Los textos y los dos modelos 3D aparecen al entrar (toggleActions).
+// La apertura del paraguas con el scroll (scrub), los puntos de cada pieza
+// y las pantallas de carga están en visor.js.
 
 function animarApertura() {
   const seccion = document.querySelector('#apertura');
 
-  gsap.from(seccion.querySelectorAll('.anima'), {
+  gsap.from(seccion.querySelectorAll('.relato--apertura .anima'), {
     autoAlpha: 0, y: 30, duration: 0.8, stagger: 0.09, ease: 'power2.out',
     scrollTrigger: { trigger: seccion, start: 'top 65%', toggleActions: 'play none none reverse' },
   });
@@ -298,6 +342,12 @@ function animarApertura() {
   gsap.from('#visor', {
     autoAlpha: 0, scale: 0.94, duration: 1, ease: 'power2.out',
     scrollTrigger: { trigger: seccion, start: 'top 70%', toggleActions: 'play none none reverse' },
+  });
+
+  // El 托 de cerca, más abajo: entra cuando llega a la pantalla.
+  gsap.from(seccion.querySelectorAll('.detalle-tuo > *'), {
+    autoAlpha: 0, y: 40, duration: 0.8, stagger: 0.12, ease: 'power2.out',
+    scrollTrigger: { trigger: '.detalle-tuo', start: 'top 80%', toggleActions: 'play none none reverse' },
   });
 }
 
@@ -312,7 +362,17 @@ function animarLluvia() {
   const gota = seccion.querySelector('[data-gota-lluvia]');
   const escenaNoche = seccion.querySelector('.lamina--noche');
   const relato = seccion.querySelector('.relato--lluvia');
-  const fraseFinal = seccion.querySelector('.frase-final');
+  // Título letra a letra y frase final palabra a palabra (SplitText).
+  // En la frase no se cambia el aria: las palabras siguen siendo texto normal y se leen igual.
+  const letrasTitulo = SplitText.create('#t-lluvia', { type: 'words,chars', mask: 'chars' }).chars;
+  const palabrasFrase = SplitText.create(seccion.querySelector('.frase-final'), { type: 'words', aria: 'none' }).words;
+
+  // Desplazamiento de la gota hasta el borde, en píxeles del dibujo sin ampliar
+  // (de 76,75 % / 52,25 % a 98,1 % / 54,05 %, igual que .gota--en-p en el CSS).
+  const hastaBorde = () => ({
+    x: (0.981 - 0.7675) * dibujo.offsetWidth,
+    y: (0.5405 - 0.5225) * dibujo.offsetWidth,
+  });
 
   gsap.set([escenaNoche, relato], { autoAlpha: 0 });
 
@@ -340,20 +400,37 @@ function animarLluvia() {
     },
     0);
 
-  // A la vez, la gota resbala por el papel (en % del dibujo, igual que .gota--en-p en el CSS)…
+  // A la vez, la gota resbala por el papel en línea recta hasta el borde…
   tl.fromTo(gota,
-    { left: '76.75%', top: '52.25%' },
-    { left: '98.1%', top: '54.05%', duration: 0.45, ease: 'power1.in' },
+    { x: 0, y: 0 },
+    { x: () => hastaBorde().x, y: () => hastaBorde().y, duration: 0.45, ease: 'power1.in' },
     0);
 
-  // …y cae.
-  tl.to(gota, { y: () => dibujo.offsetWidth * 0.08, autoAlpha: 0, duration: 0.08, ease: 'power2.in' }, 0.46);
+  // …dobla el borde y cae. MotionPathPlugin la lleva por una curva que pasa por estos
+  // puntos (curviness la suaviza), en lugar de bajar en vertical.
+  tl.to(gota, {
+    motionPath: () => {
+      const borde = hastaBorde(), ancho = dibujo.offsetWidth;
+      return {
+        path: [
+          { x: borde.x, y: borde.y },
+          { x: borde.x + ancho * 0.016, y: borde.y + ancho * 0.01 },
+          { x: borde.x + ancho * 0.024, y: borde.y + ancho * 0.09 },
+        ],
+        curviness: 1.4,
+      };
+    },
+    autoAlpha: 0,
+    duration: 0.1,
+    ease: 'power2.in',
+  }, 0.46);
 
-  // 0.52 → 1: plano general de noche y la frase final.
+  // 0.52 → 1: plano general de noche, el título y la frase final.
   tl.to(primerPlano, { autoAlpha: 0, duration: 0.1 }, 0.52);
   tl.to(escenaNoche, { autoAlpha: 1, duration: 0.12 }, 0.52);
-  tl.to(relato, { autoAlpha: 1, duration: 0.08 }, 0.7);
-  tl.fromTo(fraseFinal, { y: 30 }, { y: 0, duration: 0.15, ease: 'power2.out' }, 0.7);
+  tl.to(relato, { autoAlpha: 1, duration: 0.04 }, 0.68);
+  tl.from(letrasTitulo, { yPercent: 110, duration: 0.08, stagger: 0.008, ease: 'power3.out' }, 0.68);
+  tl.from(palabrasFrase, { autoAlpha: 0, y: 26, duration: 0.06, stagger: 0.02, ease: 'power2.out' }, 0.76);
 }
 
 
@@ -370,6 +447,7 @@ function animarCreditos() {
 // ---------- Arranque ----------
 
 if (hayMovimiento) {
+  animarTitulos();
   animarGota();
   animarDebajo();
   animarTaller();
