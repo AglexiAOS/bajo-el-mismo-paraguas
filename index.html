@@ -625,7 +625,7 @@
       <div class="visor-marco lg:col-span-8">
         <model-viewer id="visor" class="visor"
           src="assets/models/paraguas.glb"
-          alt="Modelo 3D del paraguas abierto. Se puede girar para ver por debajo las varillas, los tirantes, el hilo de seda y la pieza central."
+          alt="Modelo 3D del paraguas. Se abre al bajar por la página y se puede girar para ver por debajo las varillas, los tirantes, el hilo de seda y la pieza central."
           camera-controls
           disable-zoom
           touch-action="pan-y"
@@ -647,6 +647,27 @@
             </svg>
             <p class="cargador__texto"><span data-cargador-pct>0</span> % · Abriendo las varillas…</p>
           </div>
+          <!-- Puntos sobre cada pieza (posiciones en metros, las del modelo abierto) -->
+          <button type="button" class="punto" slot="hotspot-cubierta" data-position="0.31m 0.776m -0.15m" data-normal="0m 1m 0m" data-visibility-attribute="visible" aria-pressed="false"
+            data-texto="皮纸 La cubierta: papel de corteza con la flor de tung pintada y una capa de aceite. Deja pasar la luz, pero no el agua.">
+            <span class="punto__num" aria-hidden="true">1</span><span class="punto__nombre">Cubierta</span>
+          </button>
+          <button type="button" class="punto" slot="hotspot-varillas" data-position="0.069m 0.727m 0.394m" data-normal="0m -1m 0m" data-visibility-attribute="visible" aria-pressed="false"
+            data-texto="伞骨 Las varillas: treinta y dos tiras de bambú que van del centro al borde. El papel se pega encima.">
+            <span class="punto__num" aria-hidden="true">2</span><span class="punto__nombre">Varillas</span>
+          </button>
+          <button type="button" class="punto" slot="hotspot-tirantes" data-position="-0.087m 0.741m -0.104m" data-normal="0m -1m 0m" data-visibility-attribute="visible" aria-pressed="false"
+            data-texto="伞衬 Los tirantes: empujan las varillas hacia fuera. Al cerrar, la corredera baja por el eje y los tirantes se pliegan.">
+            <span class="punto__num" aria-hidden="true">3</span><span class="punto__nombre">Tirantes</span>
+          </button>
+          <button type="button" class="punto" slot="hotspot-tuo" data-position="0m 0.842m 0.03m" data-normal="0m -1m 0.4m" data-visibility-attribute="visible" aria-pressed="false"
+            data-texto="托 El centro: la pieza de madera ranurada donde encajan todas las varillas. Más abajo se ve de cerca.">
+            <span class="punto__num" aria-hidden="true">4</span><span class="punto__nombre">Centro</span>
+          </button>
+          <button type="button" class="punto" slot="hotspot-hilo" data-position="0.143m 0.833m 0.052m" data-normal="0m -1m 0m" data-visibility-attribute="visible" aria-pressed="false"
+            data-texto="穿绞 El hilo de seda: tres vueltas en zigzag, de varilla en varilla, con hilo de cinco colores.">
+            <span class="punto__num" aria-hidden="true">5</span><span class="punto__nombre">Hilo</span>
+          </button>
         </model-viewer>
       </div>
       <div class="relato relato--apertura lg:col-span-4">
@@ -660,10 +681,45 @@
           <button type="button" class="boton" data-camara="20deg 150deg 2.35m" aria-pressed="false">Desde abajo</button>
           <button type="button" class="boton" data-camara="90deg 86deg 2.4m" aria-pressed="false">De lado</button>
         </div>
-        <p class="anima nota mt-6">Arrastra para girarlo o, con el visor seleccionado, usa las flechas del teclado.</p>
+        <p class="anima nota mt-6">Arrastra para girarlo o, con el visor seleccionado, usa las flechas del teclado. Los números señalan cada pieza.</p>
+        <p class="anima detalle-pieza mt-4" data-detalle aria-live="polite">Pulsa un número del modelo para ver qué pieza es.</p>
         <p class="anima frase mt-6">Según el registro de patrimonio inmaterial de China, un paraguas de Fenshui aguanta más de 3.000 aperturas.</p>
         <p class="anima nota mt-6">Modelo 3D hecho para este proyecto (2026), generado por código escrito con ayuda de IA. El número de varillas (32) es una interpretación.</p>
       </div>
+
+      <!-- Segundo modelo 3D: el 托 de cerca -->
+      <figure class="detalle-tuo grid gap-6 sm:grid-cols-2 sm:items-center lg:col-span-12 lg:grid-cols-12 lg:gap-12">
+        <div class="visor-marco lg:col-span-5 lg:col-start-2">
+          <model-viewer id="visor-tuo" class="visor visor--tuo"
+            src="assets/models/tuo.glb"
+            alt="Modelo 3D de cerca del 托, la pieza central de madera: treinta y dos ranuras con una varilla de bambú en cada una, un hilo que las atraviesa y el eje en el centro. Una de las varillas es roja."
+            camera-controls
+            disable-zoom
+            touch-action="pan-y"
+            interaction-prompt="none"
+            camera-orbit="30deg 44deg auto"
+            field-of-view="26deg"
+            auto-rotate-delay="0"
+            rotation-per-second="14deg"
+            shadow-intensity="0.4"
+            exposure="1.05"
+            environment-image="neutral"
+            loading="lazy">
+            <div class="cargador" slot="progress-bar" data-cargador role="status" aria-live="polite">
+              <svg class="cargador__varilla" viewBox="0 0 200 12" aria-hidden="true" focusable="false">
+                <path class="cargador__fondo" d="M6 6H194"/>
+                <path class="cargador__progreso" d="M6 6H194"/>
+              </svg>
+              <p class="cargador__texto"><span data-cargador-pct>0</span> % · Tallando las ranuras…</p>
+            </div>
+          </model-viewer>
+        </div>
+        <figcaption class="lg:col-span-5">
+          <p class="termino"><span lang="zh-Hans">托</span> de cerca</p>
+          <p class="frase">Treinta y dos ranuras, una varilla en cada una. Un hilo las atraviesa todas y las sujeta al centro.</p>
+          <p class="nota mt-4">La varilla roja es la que seguimos en los capítulos 2 y 3. Segundo modelo 3D, hecho con el mismo script que el paraguas; la forma del hilo es una interpretación.</p>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
@@ -764,23 +820,32 @@
     </section>
     <section aria-labelledby="c-recursos">
       <h2 id="c-recursos" class="creditos__titulo">Ilustración, 3D e IA</h2>
-      <p>Ilustraciones, motivo y modelo 3D generados por código a partir de una misma definición del paraguas (<code>tools/generar-recursos.mjs</code>). Son interpretaciones basadas en las fuentes, no reproducciones de piezas concretas.</p>
-      <p class="mt-4">Uso de IA: el código, los textos, los scripts que generan las ilustraciones y el modelo 3D, y la documentación se hicieron con ayuda de Claude (Anthropic), a partir del tema, el guion y la dirección de arte definidos por el grupo. No se usaron generadores de imágenes. La declaración completa está en el Documento de Diseño y en <code>docs/DECLARACION-IA.md</code>.</p>
+      <p>Ilustraciones, motivo y los dos modelos 3D (el paraguas y el <span lang="zh-Hans">托</span>) generados por código a partir de una misma definición del paraguas (<code>tools/generar-recursos.mjs</code>). Son interpretaciones basadas en las fuentes, no reproducciones de piezas concretas.</p>
+      <p class="mt-4">Uso de IA: el código, los textos, los scripts que generan las ilustraciones y los modelos 3D, y la documentación se hicieron con ayuda de Claude (Anthropic), a partir del tema, el guion y la dirección de arte que definí yo. No se usaron generadores de imágenes. La declaración completa está en el Documento de Diseño y en <code>docs/DECLARACION-IA.md</code>.</p>
     </section>
     <section aria-labelledby="c-tecnica">
       <h2 id="c-tecnica" class="creditos__titulo">Técnica</h2>
       <ul class="creditos__lista">
         <li>Tipografías: Newsreader, Instrument Sans y Noto Serif SC (SIL Open Font License)</li>
-        <li>Tailwind CSS 4 · GSAP 3 + ScrollTrigger · Lenis · model-viewer</li>
+        <li>Tailwind CSS 4 · GSAP 3 + ScrollTrigger, SplitText, DrawSVG y MotionPath · Lenis · model-viewer</li>
         <li><a href="https://github.com/AglexiAOS/bajo-el-mismo-paraguas">Repositorio en GitHub</a> · <a href="https://aglexiaos.github.io/bajo-el-mismo-paraguas/">GitHub Pages</a></li>
       </ul>
     </section>
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/ScrollTrigger.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/SplitText.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/DrawSVGPlugin.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/MotionPathPlugin.min.js" defer></script>
+<!-- Lenis se carga como módulo: su versión .min.js deja variables globales de una letra
+     (e, t, i…) que SplitText pisa al registrarse, y el scroll suave dejaba de funcionar.
+     Los módulos se ejecutan en orden con los scripts defer, así que main.js ya lo encuentra. -->
+<script type="module">
+  import Lenis from 'https://unpkg.com/lenis@1.1.20/dist/lenis.mjs';
+  window.Lenis = Lenis;
+</script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
 <script src="js/main.js" defer></script>
 <script src="js/escenas.js" defer></script>

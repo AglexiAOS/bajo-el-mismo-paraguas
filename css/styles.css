@@ -305,6 +305,37 @@
   .cargador__texto { margin: 0; font: 500 .9rem/1 var(--font-texto); color: var(--color-tinta-suave); }
   .cargador.error .cargador__texto { color: var(--color-bermellon); }
 
+  /* Puntos sobre las piezas del modelo 3D (hotspots de model-viewer) */
+  .punto {
+    display: inline-flex; align-items: center; gap: .4rem;
+    min-height: 2.25rem; padding: .25rem .7rem .25rem .3rem;
+    border: 1px solid var(--color-tinta); border-radius: 999px;
+    background: color-mix(in oklab, var(--color-papel-claro) 92%, transparent); color: var(--color-tinta);
+    font: 600 .75rem/1 var(--font-texto); letter-spacing: .02em; cursor: pointer;
+    transition: opacity .35s, background-color .2s, color .2s;
+  }
+  .punto__num {
+    display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+    background: var(--color-bermellon); color: var(--color-papel-claro);
+    font: italic 500 .95rem/1 var(--font-titular);
+  }
+  .punto:hover, .punto[aria-pressed="true"] { background: var(--color-tinta); color: var(--color-papel); }
+  /* model-viewer pone data-visible cuando la pieza mira a la cámara; con el foco del teclado se ve siempre */
+  .punto:not([data-visible]) { opacity: 0; pointer-events: none; }
+  .punto:focus-visible { opacity: 1; }
+  /* Mientras el paraguas se abre (o está cerrado) los puntos no coinciden con las piezas: se esconden */
+  .visor:not(.abierto) .punto { visibility: hidden; }
+  /* Móvil estrecho: solo el número (el nombre sigue ahí para los lectores de pantalla) */
+  @media (max-width: 39.99rem) {
+    .punto { padding: .25rem; }
+    .punto__nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  .detalle-pieza {
+    margin-bottom: 0; min-height: 4.8em; padding-left: .9rem;
+    border-left: 3px solid var(--color-bermellon);
+    font: 400 1rem/1.6 var(--font-texto); max-width: 46ch;
+  }
+
   /* Créditos */
   .creditos a { color: var(--color-papel); }
   .creditos a:hover { color: var(--color-aceite); }
@@ -466,6 +497,10 @@
   }
   @media (min-width: 64rem) { .visor { aspect-ratio: 4 / 3.4; } }
   .visor:focus-visible { outline: 3px solid var(--color-bermellon); outline-offset: 4px; }
+  /* Segundo modelo: el 托 de cerca, cuadrado y más pequeño */
+  .detalle-tuo { margin: 2rem 0 0; }
+  .visor--tuo { aspect-ratio: 1; max-width: 32rem; margin-inline: auto; }
+  @media (min-width: 64rem) { .visor--tuo { aspect-ratio: 1; } }
 
   /* 6 · La lluvia */
   .lamina--cerca { display: none; }

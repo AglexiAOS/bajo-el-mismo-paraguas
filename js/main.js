@@ -10,7 +10,9 @@
 const preferenciaReducida = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // Si no han cargado las librerías (por ejemplo, sin conexión), tampoco.
-const libreriasCargadas = window.gsap && window.ScrollTrigger && window.Lenis;
+// SplitText, DrawSVGPlugin y MotionPathPlugin son plugins de GSAP (gratuitos desde la 3.13).
+const libreriasCargadas = window.gsap && window.ScrollTrigger && window.Lenis
+  && window.SplitText && window.DrawSVGPlugin && window.MotionPathPlugin;
 
 // Añadiendo ?sin-movimiento a la URL se ve la versión estática (sirve para probarla).
 const sinMovimientoEnUrl = new URLSearchParams(location.search).has('sin-movimiento');
@@ -31,7 +33,7 @@ preferenciaReducida.addEventListener('change', () => location.reload());
 let lenis = null;
 
 if (hayMovimiento) {
-  gsap.registerPlugin(ScrollTrigger);
+  gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MotionPathPlugin);
 
   lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
 
