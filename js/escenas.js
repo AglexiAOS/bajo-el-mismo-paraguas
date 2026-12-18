@@ -13,11 +13,13 @@
 
 // Dónde está la gota sobre el dibujo del paraguas, medido desde el centro
 // y en proporción al ancho del dibujo (0.5 sería el borde).
-// Sale de tools/generar-recursos.mjs: la gota está en (0.535, 0.045) del radio.
-const GOTA = { x: 0.535 / 2, y: 0.045 / 2 };
+// Sale de tools/generar-recursos.mjs: la gota está en (0.464, -0.067) del radio,
+// sobre el pétalo superior derecho de la flor grande del motivo.
+const GOTA = { x: 0.4642 / 2, y: -0.0667 / 2 };
 
-// Punto del borde del paraguas hasta el que resbala la gota en el capítulo 6.
-const BORDE = { x: 0.962 / 2, y: 0.081 / 2 };
+// Punto del borde del paraguas hasta el que resbala la gota en el capítulo 6:
+// en la misma dirección que la gota desde el centro, a 0,962 del radio.
+const BORDE = { x: 0.9522 / 2, y: -0.1368 / 2 };
 
 const esEscritorio = window.matchMedia('(min-width: 64rem)');
 
@@ -368,10 +370,10 @@ function animarLluvia() {
   const palabrasFrase = SplitText.create(seccion.querySelector('.frase-final'), { type: 'words', aria: 'none' }).words;
 
   // Desplazamiento de la gota hasta el borde, en píxeles del dibujo sin ampliar
-  // (de 76,75 % / 52,25 % a 98,1 % / 54,05 %, igual que .gota--en-p en el CSS).
+  // (de 73,21 % / 46,67 % a 97,61 % / 43,16 %, igual que .gota--en-p en el CSS y BORDE).
   const hastaBorde = () => ({
-    x: (0.981 - 0.7675) * dibujo.offsetWidth,
-    y: (0.5405 - 0.5225) * dibujo.offsetWidth,
+    x: (0.9761 - 0.7321) * dibujo.offsetWidth,
+    y: (0.4316 - 0.4667) * dibujo.offsetWidth,
   });
 
   gsap.set([escenaNoche, relato], { autoAlpha: 0 });

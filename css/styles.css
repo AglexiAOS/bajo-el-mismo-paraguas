@@ -99,7 +99,7 @@
   /* Las ilustraciones, el pie y la escena nocturna se dibujaron con los colores claros:
      dentro de ellas se devuelven los valores del modo claro para que no se inviertan.
      También la portada (.relato--gota), porque su texto va encima del papel del paraguas. */
-  :root[data-tema="oscuro"] :is(.lamina, .paso-taller > svg, .sprite, .creditos, .capitulo--lluvia, .relato--gota) {
+  :root[data-tema="oscuro"] :is(.lamina, .lamina-taller, .sprite, .creditos, .capitulo--lluvia, .relato--gota) {
     --color-papel: #FFFFFF;
     --color-papel-claro: #F7F6F3;
     --color-papel-sombra: #E7E4DE;
@@ -287,7 +287,7 @@
     transform: translate(-30%, -35%);
   }
   /* Sitio de la gota sobre el dibujo del paraguas (el mismo que GOTA en escenas.js) */
-  .gota--en-p { left: 76.75%; top: 52.25%; }
+  .gota--en-p { left: 73.21%; top: 46.67%; }
 
   /* Pantalla de carga del visor */
   .cargador {
@@ -396,7 +396,6 @@
   .cabeza--taller { max-width: 80rem; margin: 0 auto 3rem; padding-inline: var(--margen); }
   @media (min-width: 64rem) { .cabeza--taller { padding-inline: 2.5rem; } }
   .mesa { list-style: none; margin: 0; }
-  .paso-taller svg { width: 100%; height: auto; overflow: visible; display: block; }
   .paso-taller__titulo { margin: 1.25rem 0 .4rem; font: 400 1.6rem/1.1 var(--font-titular); display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
   .paso-taller__titulo [lang] { color: var(--color-bermellon); font-size: 1.25rem; }
   .paso-taller__texto { margin: 0; max-width: 34ch; }
@@ -405,77 +404,25 @@
     font: italic 400 3rem/1 var(--font-titular); color: var(--color-bermellon);
   }
 
-  /* Láminas del taller: colores planos, contorno de tinta y trazo "a mano" (filtro #a-mano) */
+  /* Láminas del taller (ilustraciones de ChatGPT, fondo transparente). La mesa de las ocho está a la
+     misma altura y llega a los dos bordes: cada lámina se ensancha la mitad del hueco por cada lado
+     (--hueco, el mismo que separa los pasos) para que, en fila, parezca una sola mesa. */
+  .mesa { --hueco: 0px; }
+  @media (min-width: 40rem) { .mesa { --hueco: 2.5rem; } } /* sm:gap-x-10 */
+  .lamina-taller {
+    position: relative; width: calc(100% + var(--hueco)); margin-inline: calc(var(--hueco) / -2);
+  }
+  .lamina-taller img { display: block; width: 100%; height: auto; }
+  /* Hilos y varilla roja que se dibujan encima con DrawSVG (láminas 06, 07 y 08).
+     El viewBox de 400 de ancho cubre la imagen entera: 1 unidad = 3,84 píxeles de la imagen original. */
+  .lamina-taller__trazos { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .a-mano { filter: url(#a-mano); }
-  .t-linea { stroke: var(--color-tinta); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-  .t-linea--gruesa { stroke-width: 3.5; }
-  .t-linea-fina { stroke: var(--color-tinta); stroke-width: 1.5; stroke-linejoin: round; }
-  .f-bambu { fill: var(--color-bambu); }
-  .f-bambu-claro { fill: #CDB27C; }
-  .f-bambu-oscuro { fill: var(--color-bambu-oscuro); }
-  .f-papel-claro { fill: var(--color-papel-claro); }
-  .f-tinta { fill: var(--color-tinta); }
-  .f-bermellon { fill: var(--color-bermellon); }
-  .f-verde { fill: var(--color-pino); }
-  .f-hierro { fill: #5B544C; }
-  .f-tuo { fill: #8A5A33; }
-  .f-tuo-tapa { fill: #A9875A; }
-  .f-sombra { fill: var(--color-tinta); opacity: .13; }
-  .sombra-suave { opacity: .45; }
-
-  /* La mesa común (símbolo #banco) */
-  .banco-sup { fill: #DCC9A3; }
-  .banco-frente { fill: #B9986A; }
-  .banco-canto { stroke: var(--color-tinta); stroke-width: 2; opacity: .55; }
-  .banco-veta { stroke: var(--color-bambu-oscuro); stroke-width: 1.2; stroke-dasharray: 260 60 140 90 320 40; opacity: .18; }
-  .f-agua { fill: #D9DDCF; }
-  .monte { fill: var(--color-papel-sombra); }
-
-  /* Piezas y herramientas */
-  .rama { fill: none; stroke: var(--color-bambu-oscuro); stroke-width: 4; stroke-linecap: round; }
-  .filo { stroke: var(--color-papel-claro); stroke-width: 2; opacity: .6; }
-  .tiras-borde path { fill: none; stroke: var(--color-tinta); stroke-width: 12; stroke-linecap: round; }
-  .tira { fill: none; stroke: var(--color-bambu); stroke-width: 8; stroke-linecap: round; }
-  .tira--clara { stroke: #CDB27C; }
-  .tira--roja { stroke: var(--color-bermellon); }
-  .brillo-bambu { stroke: #CDB27C; stroke-width: 3; stroke-linecap: round; }
-  .ranura { stroke: var(--color-tinta); stroke-width: 2.5; stroke-dasharray: 6 4; fill: none; }
-  .lupa-mango { stroke: var(--color-tinta); stroke-width: 10; stroke-linecap: round; }
-  .lupa-reflejo { fill: none; stroke: var(--color-tinta-suave); stroke-width: 1.5; opacity: .25; }
-  .lupa-hilo { stroke: var(--color-tinta); stroke-width: 1.5; stroke-dasharray: 3 4; }
-  .fibras { stroke: var(--color-bambu-oscuro); stroke-width: 1.5; stroke-dasharray: 2 4; opacity: .6; }
-  .agujeros circle { fill: var(--color-tinta); }
-  .viruta { fill: none; stroke: var(--color-bambu); stroke-width: 2; stroke-linecap: round; }
-  .arco { fill: none; stroke: var(--color-bambu-oscuro); stroke-width: 7; stroke-linecap: round; }
-  .cuerda { fill: none; stroke: var(--color-tinta); stroke-width: 1.6; }
-  .espiga { stroke: var(--color-tinta-suave); stroke-width: 6; stroke-linecap: round; }
-  .duelas { stroke: var(--color-bambu-oscuro); stroke-width: 1.5; opacity: .6; }
-  .aro { stroke: var(--color-bambu-oscuro); stroke-width: 7; }
-  .onda { fill: none; stroke: var(--color-tinta-suave); stroke-width: 1.4; stroke-linecap: round; }
-  .ranuras-tuo { stroke: var(--color-tinta); stroke-width: 1.5; opacity: .85; }
-  .eje-borde { stroke: var(--color-tinta); stroke-width: 11; stroke-linecap: round; }
-  .eje { stroke: var(--color-bambu); stroke-width: 7; stroke-linecap: round; }
-  .mango { stroke: var(--color-bambu-oscuro); stroke-width: 12; stroke-linecap: round; }
-  .atadura { stroke: var(--color-bermellon); stroke-width: 3; }
-  .varillas-armazon { fill: none; stroke: var(--color-bambu-oscuro); stroke-width: 4; stroke-linecap: round; }
-  .tirantes-armazon { stroke: var(--color-bambu); stroke-width: 3; stroke-linecap: round; }
-  .varilla-roja { stroke: var(--color-bermellon); stroke-width: 5; stroke-linecap: round; }
-  .puntas circle { fill: var(--color-tinta-suave); }
-  .varillas-cosido-borde { fill: none; stroke: var(--color-tinta); stroke-width: 10; stroke-linecap: round; }
-  .varillas-cosido { fill: none; stroke: var(--color-bambu); stroke-width: 7; stroke-linecap: round; }
-  .hilo { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .varilla-roja { fill: none; stroke: var(--color-bermellon); stroke-width: 3; stroke-linecap: round; }
+  .hilo { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
   .hilo--1 { stroke: var(--color-bermellon); } .hilo--2 { stroke: var(--color-pino); } .hilo--3 { stroke: var(--color-indigo); }
-  .hilo-suelto { fill: none; stroke: var(--color-bermellon); stroke-width: 2; }
-  .aguja { stroke: var(--color-tinta); stroke-width: 3; stroke-linecap: round; }
-  .ojo-aguja { fill: none; stroke: var(--color-tinta); stroke-width: 1.5; }
-  .vueltas { stroke: var(--color-papel-claro); stroke-width: 1; opacity: .5; }
-  .abanico { fill: var(--color-papel-sombra); opacity: .7; }
-  .hilo-borde { fill: none; stroke: var(--color-bermellon); stroke-width: 2.5; }
-  .marcas { stroke: var(--color-tinta); stroke-width: 1.5; }
-  .nudos circle { fill: var(--color-bermellon); stroke: var(--color-tinta); stroke-width: 1.5; }
-  /* Modo oscuro: los trazos de tinta que van sueltos sobre el fondo (sin una pieza clara detrás)
-     se aclaran para que no desaparezcan */
-  [data-tema="oscuro"] :is(.lupa-mango, .lupa-hilo, .aguja, .ojo-aguja, .cuerda, .marcas, .espiga) { stroke: #A8A29A; }
+  .hilo-suelto { fill: none; stroke: var(--color-bermellon); stroke-width: 1.1; }
+  .hilo-borde { fill: none; stroke: var(--color-bermellon); stroke-width: 1.6; stroke-linejoin: round; }
+  .nudos circle { fill: var(--color-bermellon); stroke: var(--color-tinta); stroke-width: .8; }
 
   /* 4 · La cubierta */
   .trazo-varillas-armazon path { stroke: var(--color-bambu-oscuro); stroke-width: 3; fill: none; }
@@ -506,31 +453,19 @@
   .lamina--cerca { display: none; }
   .lamina--noche { position: relative; overflow: hidden; aspect-ratio: 4 / 5; max-height: 85svh; }
   @media (min-width: 64rem) { .lamina--noche { aspect-ratio: 1; } }
-  /* overflow: visible deja ver el cielo, el suelo y las casas que pasan del viewBox (la figura ya recorta) */
-  .lamina--noche > svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; overflow: visible; }
+  /* La ilustración es apaisada (3 : 2) y la persona con el paraguas está en el tercio izquierdo.
+     En pantallas estrechas el dibujo se ensancha hasta cubrir el alto y se desplaza para que
+     la persona quede en el centro (33 % de la imagen), sin dejar huecos a los lados.
+     Las medidas cq* son las de la propia lámina (container-type: size). */
+  .lamina--noche { container-type: size; }
+  .lamina--noche > svg {
+    --ancho: max(100cqw, 150cqh);
+    position: absolute; top: 0; height: 100%; width: var(--ancho); max-width: none; aspect-ratio: auto;
+    left: clamp(calc(100cqw - var(--ancho)), calc(50cqw - .33 * var(--ancho)), 0px);
+  }
+  /* En escritorio, el dibujo entero desde la izquierda; la frase queda sobre la calle oscura de la derecha */
+  @media (min-width: 64rem) { .lamina--noche > svg { left: 0; width: 100%; } }
   .noche-cielo { fill: var(--color-noche); }
-  .noche-casas { fill: #222A38; }
-  .noche-ventanas rect { fill: var(--color-aceite); opacity: .55; }
-  .noche-suelo { fill: #151B26; }
-  .noche-losas { stroke: #252E3D; stroke-width: 2; fill: none; }
-  .noche-reflejo { stroke: var(--color-papel); stroke-width: 3; stroke-linecap: round; opacity: .16; }
-  .persona-abrigo { fill: #2C3444; stroke: #0E1118; stroke-width: 2.5; stroke-linejoin: round; }
-  .persona-pierna { fill: #232A36; stroke: #0E1118; stroke-width: 2.5; stroke-linejoin: round; }
-  .persona-cabeza { fill: #2C3444; stroke: #0E1118; stroke-width: 2.5; }
-  .persona-pelo { fill: #161A22; }
-  .persona-luz { fill: none; stroke: #8C7A5E; stroke-width: 4; stroke-linecap: round; opacity: .7; }
-  .noche-eje { stroke: var(--color-bambu); stroke-width: 6; stroke-linecap: round; }
-  .noche-mango { stroke: var(--color-bambu-oscuro); stroke-width: 12; stroke-linecap: round; }
-  .noche-atadura { stroke: var(--color-bermellon); stroke-width: 3; }
-  .noche-cubierta { fill: var(--color-papel); stroke: var(--color-tinta); stroke-width: 3; stroke-linejoin: round; }
-  .noche-bajo { fill: var(--color-papel-sombra); stroke: var(--color-tinta); stroke-width: 2; stroke-linejoin: round; }
-  .noche-varillas { stroke: var(--color-bambu-oscuro); stroke-width: 2.5; opacity: .45; fill: none; }
-  .noche-rama { fill: none; stroke: var(--color-tinta); stroke-width: 3.5; stroke-linecap: round; }
-  .noche-hoja { fill: var(--color-pino); stroke: var(--color-tinta); stroke-width: 2; }
-  .noche-flor circle { fill: var(--color-papel-claro); stroke: var(--color-tinta); stroke-width: 1.5; }
-  .noche-centro circle { fill: var(--color-bermellon); }
-  .noche-nudos circle { fill: var(--color-bermellon); stroke: var(--color-tinta); stroke-width: 1.5; }
-  .noche-punta { fill: var(--color-tinta); }
   .lluvia-capa {
     position: absolute; inset: 0; pointer-events: none; opacity: .45;
     background-image:
@@ -584,7 +519,7 @@
   /* Capítulo 6: fondo nocturno */
   .movimiento .lamina--cerca { display: grid; background: var(--color-papel); }
   .movimiento .escena--fija > .lamina--noche { display: block; aspect-ratio: auto; max-height: none; }
-  .movimiento .escena--fija > .lamina--noche > svg { width: 100%; height: 100%; }
+  .movimiento .escena--fija > .lamina--noche > svg { width: var(--ancho); margin: 0; } /* ver .lamina--noche > svg */
   .movimiento .escena--fija > .relato--lluvia { background: linear-gradient(to top, var(--color-noche) 55%, transparent); }
   .movimiento .lluvia-capa { animation: lluvia .9s linear infinite; }
   .movimiento .gota-cae { animation: gota-cae 2.6s cubic-bezier(.5, 0, .9, .6) 1s infinite; }
@@ -612,7 +547,7 @@
     .movimiento .escena--fija > .lamina--cubierta { justify-items: start; padding-left: 8vw; }
     .movimiento .escena--fija > .lamina--cubierta > svg { width: min(82svh, 50vw); margin: 0; }
     /* Cap. 6: escena nocturna a la izquierda (xMinYMid), frase a la derecha */
-    .movimiento .escena--fija > .lamina--noche > svg { width: 100%; margin: 0; }
+    .movimiento .escena--fija > .lamina--noche > svg { left: 0; width: 100%; }
     .movimiento .escena--fija > .relato--lluvia { background: none; }
 
     /* Capítulo 3: mesa horizontal */
@@ -623,7 +558,7 @@
       padding: calc(var(--alto-cabecera) + 1rem) 0 2rem; overflow: hidden;
     }
     .movimiento .cabeza--taller { margin: 0 0 2.5rem; width: 100%; max-width: none; padding-inline: 4vw; }
-    .movimiento .mesa { display: flex; width: max-content; gap: 5vw; padding-inline: 4vw 12vw; }
+    .movimiento .mesa { --hueco: 5vw; display: flex; width: max-content; gap: 5vw; padding-inline: 4vw 12vw; }
     /* Ancho limitado también por la altura, para que la lámina y su texto quepan en pantallas bajas */
     .movimiento .paso-taller { width: min(30vw, 27rem, 52svh); flex: none; }
   }
