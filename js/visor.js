@@ -136,6 +136,11 @@ if (hayMovimiento) {
 
   // El 托 de cerca gira despacio (solo con movimiento).
   visorTuo.autoRotate = true;
+  // En cuanto la persona lo gira (ratón, dedo o teclado), deja de girar solo:
+  // así puede pararlo y mirarlo con calma (WCAG 2.2.2, pausar lo que se mueve).
+  visorTuo.addEventListener('camera-change', (evento) => {
+    if (evento.detail.source === 'user-interaction') visorTuo.autoRotate = false;
+  });
 } else {
   visor.classList.add('abierto');
 }
