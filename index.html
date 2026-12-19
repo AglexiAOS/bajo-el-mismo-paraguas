@@ -320,6 +320,25 @@
         </li>
       </ol>
     </div>
+
+    <!-- Lámina ampliada: interacciones.js añade un botón a cada lámina que la abre aquí -->
+    <dialog id="visor-lamina" class="visor-lamina" aria-labelledby="visor-lamina-titulo">
+      <div class="visor-lamina__marco">
+        <div class="visor-lamina__imagen lamina-taller" data-lamina-imagen></div>
+        <div class="visor-lamina__pie">
+          <p class="paso-taller__num" data-lamina-num aria-hidden="true">01</p>
+          <h2 id="visor-lamina-titulo" class="paso-taller__titulo" data-lamina-titulo>Lámina del taller</h2>
+          <p class="paso-taller__texto" data-lamina-texto></p>
+          <div class="visor-lamina__nav">
+            <button type="button" class="boton" data-anterior><span aria-hidden="true">←</span> Anterior</button>
+            <button type="button" class="boton" data-siguiente autofocus>Siguiente <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <button type="button" class="visor-lamina__cerrar" data-cerrar aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </dialog>
   </section>
 
   <!-- ═════════ 4 · LA CUBIERTA ═════════ -->
@@ -499,6 +518,42 @@
         <p class="frase-final font-titular">Más de noventa pasos para que esta gota no llegue.</p>
       </div>
     </div>
+
+    <!-- Cierre interactivo: llueve y la persona sujeta el paraguas (interacciones.js) -->
+    <div class="refugio" data-refugio>
+      <canvas class="refugio__lluvia" aria-hidden="true"></canvas>
+      <div class="refugio__texto">
+        <p class="refugio__frase font-titular">Ahora lo sostienes tú.</p>
+        <p class="refugio__cuenta"><span data-cuenta>0</span> gotas que no llegan</p>
+      </div>
+      <div class="refugio__paraguas" data-paraguas role="slider" tabindex="0" aria-label="Posición del paraguas"
+        aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="En el centro">
+        <svg viewBox="0 0 400 260" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="papel-lado" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#D9BC84"/>
+              <stop offset=".35" stop-color="#F6EAD0"/>
+              <stop offset="1" stop-color="#DDBF86"/>
+            </linearGradient>
+            <clipPath id="clip-lado"><path d="M10 120A190 100 0 0 1 390 120Z"/></clipPath>
+          </defs>
+          <!-- Mango, eje, corredera y tirantes (debajo de la cubierta) -->
+          <path class="lado-tirante" d="M200 178L78 117M200 178L322 117M200 178L150 119M200 178L250 119"/>
+          <path class="lado-eje" d="M200 20V250"/>
+          <rect class="lado-corredera" x="192" y="170" width="16" height="14" rx="3"/>
+          <path class="lado-mango" d="M200 214V252"/>
+          <path class="lado-mango-hilo" d="M196 220h8M196 228h8M196 236h8M196 244h8"/>
+          <!-- Cubierta: media elipse con el borde en ondas entre varilla y varilla -->
+          <path class="lado-cubierta" d="M10 120A190 100 0 0 1 390 120A24 9 0 0 1 342.5 120A24 9 0 0 1 295 120A24 9 0 0 1 247.5 120A24 9 0 0 1 200 120A24 9 0 0 1 152.5 120A24 9 0 0 1 105 120A24 9 0 0 1 57.5 120A24 9 0 0 1 10 120Z"/>
+          <image href="assets/img/motivo.webp" x="40" y="-30" width="220" height="220" clip-path="url(#clip-lado)" opacity=".9"/>
+          <path class="lado-varillas" d="M57.5 120A142.5 100 0 0 1 200 20M105 120A95 100 0 0 1 200 20M152.5 120A47.5 100 0 0 1 200 20M200 120V20M247.5 120A47.5 100 0 0 0 200 20M295 120A95 100 0 0 0 200 20M342.5 120A142.5 100 0 0 0 200 20"/>
+          <path class="lado-hilo" d="M22 112A178 90 0 0 1 378 112"/>
+          <path class="lado-borde" d="M10 120A190 100 0 0 1 390 120"/>
+          <rect class="lado-remate" x="194" y="6" width="12" height="16" rx="2"/>
+          <path class="lado-remate-hilo" d="M193 16h14"/>
+        </svg>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -552,5 +607,6 @@
 <script src="js/main.js" defer></script>
 <script src="js/escenas.js" defer></script>
 <script src="js/visor.js" defer></script>
+<script src="js/interacciones.js" defer></script>
 </body>
 </html>

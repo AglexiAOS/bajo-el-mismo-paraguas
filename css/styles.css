@@ -67,6 +67,10 @@
   0%, 100% { opacity: .22; }
   50%      { opacity: .38; }
 }
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(1rem) scale(.98); }
+  to   { opacity: 1; transform: none; }
+}
 
 /* ==========================================================================
    BASE
@@ -338,6 +342,50 @@
   /* Vacío hasta que se pulsa un punto: guarda el hueco, pero sin la raya */
   .detalle-pieza:empty { border-left-color: transparent; }
 
+  /* Botón para ampliar cada lámina del taller (lo añade interacciones.js).
+     Cubre la lámina entera; la lupa aparece al pasar el ratón o con el foco del teclado. */
+  .ampliar {
+    position: absolute; inset: 0; z-index: 0;
+    border: 0; padding: 0; background: transparent; cursor: zoom-in;
+  }
+  .ampliar__icono {
+    position: absolute; right: .75rem; bottom: .75rem;
+    display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+    background: var(--color-tinta); color: var(--color-papel);
+    opacity: 0; transform: scale(.8); transition: opacity .25s, transform .25s;
+  }
+  .ampliar__icono svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .ampliar:hover .ampliar__icono, .ampliar:focus-visible .ampliar__icono { opacity: 1; transform: none; }
+  .ampliar:focus-visible { outline-offset: -3px; }
+  /* En pantallas táctiles no hay "pasar por encima": la lupa se ve siempre, más discreta */
+  @media (hover: none) { .ampliar__icono { opacity: .85; transform: scale(.85); } }
+  .lamina-taller img { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+  .lamina-taller:has(.ampliar:hover) img { transform: scale(1.03); }
+
+  /* Lámina ampliada (<dialog>) */
+  .visor-lamina {
+    width: min(68rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100svh - 2rem);
+    margin: auto; padding: 0; border: 1px solid var(--color-papel-sombra); border-radius: 6px; overflow: auto;
+    background: var(--color-papel); color: var(--color-tinta);
+    box-shadow: 0 1.5rem 4rem rgba(15, 18, 26, .35);
+  }
+  .visor-lamina::backdrop { background: rgba(10, 12, 18, .82); backdrop-filter: blur(4px); }
+  .visor-lamina[open] { animation: aparecer .3s ease-out; }
+  .visor-lamina__marco { position: relative; display: grid; gap: 1.25rem; padding: 3.5rem 1.25rem 1.5rem; }
+  @media (min-width: 48rem) {
+    .visor-lamina__marco { grid-template-columns: 2fr 1fr; align-items: center; gap: 2.5rem; padding: 3rem 2.5rem 2.5rem; }
+  }
+  .visor-lamina__nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+  .visor-lamina__cerrar {
+    position: absolute; top: .6rem; right: .6rem;
+    display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+    border: 1px solid var(--color-tinta); border-radius: 50%;
+    background: transparent; color: var(--color-tinta); cursor: pointer;
+    transition: background-color .2s, color .2s;
+  }
+  .visor-lamina__cerrar:hover { background: var(--color-tinta); color: var(--color-papel); }
+  .visor-lamina__cerrar svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
   /* Créditos */
   .creditos a { color: var(--color-papel); }
   .creditos a:hover { color: var(--color-aceite); }
@@ -427,6 +475,10 @@
   .hilo-suelto { fill: none; stroke: var(--color-bermellon); stroke-width: 1.1; }
   .hilo-borde { fill: none; stroke: var(--color-bermellon); stroke-width: 1.6; stroke-linejoin: round; }
   .nudos circle { fill: var(--color-bermellon); stroke: var(--color-tinta); stroke-width: .8; }
+  /* La misma lámina dentro del diálogo: sin el ensanche de la mesa ni el número montado encima */
+  .visor-lamina__imagen { width: 100%; margin: 0; }
+  .visor-lamina__pie .paso-taller__num { margin: 0; }
+  .visor-lamina__pie .paso-taller__titulo { margin-top: .5rem; font-size: clamp(1.6rem, 3vw, 2.2rem); }
 
   /* 4 · La cubierta */
   .trazo-varillas-armazon path { stroke: var(--color-bambu-oscuro); stroke-width: 3; fill: none; }
@@ -481,6 +533,44 @@
   .capitulo--lluvia { background: var(--color-noche); color: var(--color-papel); }
   .capitulo--lluvia .cabeza__num { color: var(--color-aceite); }
   .frase-final { font-size: clamp(1.9rem, 7vw, 4rem); line-height: 1.02; letter-spacing: -.015em; margin: 1.5rem 0 0; max-width: 16ch; }
+
+  /* Cierre interactivo: lluvia en <canvas> y el paraguas que sostiene la persona.
+     touch-action: pan-y → con el dedo, arrastrar de lado mueve el paraguas y de arriba abajo hace scroll. */
+  .refugio {
+    position: relative; overflow: hidden; touch-action: pan-y;
+    height: clamp(30rem, 92svh, 54rem);
+    background: linear-gradient(to bottom, var(--color-noche) 0%, #121722 78%, #1A2130 100%);
+  }
+  .refugio__lluvia { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .refugio__texto {
+    position: relative; z-index: 1; pointer-events: none;
+    max-width: 80rem; margin-inline: auto; padding: calc(var(--alto-cabecera) + 1.5rem) var(--margen) 0;
+  }
+  @media (min-width: 64rem) { .refugio__texto { padding-inline: 2.5rem; } }
+  .refugio__frase { margin: 0; font-size: clamp(1.6rem, 5vw, 2.8rem); line-height: 1.05; letter-spacing: -.01em; }
+  .refugio__cuenta {
+    display: none; margin: .75rem 0 0;
+    font: 600 .875rem/1.2 var(--font-texto); letter-spacing: .12em; text-transform: uppercase;
+    color: var(--color-aceite);
+  }
+  .refugio__cuenta span { font: italic 400 1.5rem/1 var(--font-titular); letter-spacing: 0; margin-right: .3rem; font-variant-numeric: tabular-nums; }
+  .refugio__paraguas {
+    position: absolute; left: 0; top: 40%; z-index: 1;
+    width: min(70vw, 26rem); cursor: grab; border-radius: 1rem;
+    transition: filter .25s;
+  }
+  .refugio__paraguas:hover { filter: drop-shadow(0 0 1.25rem rgba(226, 166, 50, .35)); }
+  .refugio__paraguas:focus-visible { outline: 3px solid var(--color-aceite); outline-offset: 6px; }
+  .refugio__paraguas svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .lado-cubierta { fill: url(#papel-lado); stroke: var(--color-tinta); stroke-width: 3; stroke-linejoin: round; }
+  .lado-borde { fill: none; stroke: var(--color-tinta); stroke-width: 3; }
+  .lado-varillas { fill: none; stroke: var(--color-bambu-oscuro); stroke-width: 1.5; opacity: .45; }
+  .lado-hilo { fill: none; stroke: var(--color-bermellon); stroke-width: 2; stroke-dasharray: 6 5; }
+  .lado-eje { stroke: var(--color-bambu); stroke-width: 6; stroke-linecap: round; }
+  .lado-tirante { fill: none; stroke: var(--color-bambu); stroke-width: 3; stroke-linecap: round; }
+  .lado-corredera, .lado-remate { fill: var(--color-bambu-oscuro); stroke: var(--color-tinta); stroke-width: 1.5; }
+  .lado-mango { stroke: var(--color-bambu-oscuro); stroke-width: 12; stroke-linecap: round; }
+  .lado-mango-hilo, .lado-remate-hilo { stroke: var(--color-bermellon); stroke-width: 2; }
 }
 
 /* ==========================================================================
@@ -529,6 +619,8 @@
   .movimiento .capa-aceite { animation: reflejo-aceite 6s ease-in-out infinite; }
   .movimiento .cargador__fondo { animation: cargando 1.2s linear infinite; }
   .movimiento .hoja { display: inline; }
+  /* El contador de gotas solo tiene sentido con la lluvia en marcha */
+  .movimiento .refugio__cuenta { display: block; }
 
   /* Escritorio: texto en una columna estrecha a la derecha */
   @media (min-width: 64rem) {
