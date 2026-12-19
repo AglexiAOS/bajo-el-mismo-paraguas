@@ -77,7 +77,7 @@
    ========================================================================== */
 @layer base {
   :root {
-    --alto-cabecera: 3.5rem;
+    --alto-cabecera: 4.5rem; /* la altura real de la cabecera: botones de 2,75rem + relleno + barra de progreso */
     --margen: 1.25rem;
     color-scheme: light;
   }
@@ -98,8 +98,11 @@
   }
   /* Las ilustraciones, el pie y la escena nocturna se dibujaron con los colores claros:
      dentro de ellas se devuelven los valores del modo claro para que no se inviertan.
-     También la portada (.relato--gota), porque su texto va encima del papel del paraguas. */
-  :root[data-tema="oscuro"] :is(.lamina, .lamina-taller, .sprite, .creditos, .capitulo--lluvia, .relato--gota) {
+     También la portada (.relato--gota) cuando hay animación, porque entonces su texto va encima
+     del papel del paraguas. Sin animación (movimiento reducido) el texto va sobre el fondo oscuro
+     y conserva los colores del modo oscuro. */
+  :root[data-tema="oscuro"] :is(.lamina, .lamina-taller, .sprite, .creditos, .capitulo--lluvia),
+  :root[data-tema="oscuro"].movimiento .relato--gota {
     --color-papel: #FFFFFF;
     --color-papel-claro: #F7F6F3;
     --color-papel-sombra: #E7E4DE;
@@ -110,7 +113,7 @@
     --color-bambu-oscuro: #7A4F2B;
   }
   /* El color del texto se hereda ya calculado desde <body>: en la portada hay que volver a pedirlo */
-  :root[data-tema="oscuro"] .relato--gota { color: var(--color-tinta); }
+  :root[data-tema="oscuro"].movimiento .relato--gota { color: var(--color-tinta); }
   html {
     background: var(--color-papel, #FFFFFF);
     -webkit-text-size-adjust: 100%;
@@ -225,8 +228,9 @@
   .menu__num { font: italic 400 .95rem/1 var(--font-titular); color: var(--color-bermellon); min-width: 1ch; }
   @media (min-width: 64rem) {
     .menu, .js .menu.abierto { display: block; position: static; padding: 0; border: 0; background: none; max-height: none; }
-    .menu__lista { display: flex; gap: 1.6rem; }
-    .menu__lista a { padding: .35rem 0; border: 0; font: 500 .85rem/1 var(--font-texto); letter-spacing: .01em; gap: .35rem; }
+    /* Entre 1024 y 1280 px el hueco entre enlaces se estrecha para que cada nombre quepa en una línea */
+    .menu__lista { display: flex; gap: clamp(1rem, 1.6vw, 1.6rem); }
+    .menu__lista a { padding: .35rem 0; border: 0; font: 500 .85rem/1 var(--font-texto); letter-spacing: .01em; gap: .35rem; white-space: nowrap; }
     .menu__lista a:hover { text-decoration: underline; }
     .menu__num { font-size: .8rem; }
   }
@@ -540,6 +544,16 @@
     /* Cap. 1: título a la izquierda; la gota queda a la derecha (ver separacionGota() en escenas.js) */
     .movimiento .escena--fija > .relato--gota { inset: 0; width: auto; display: grid; justify-content: stretch; padding: var(--alto-cabecera) 4vw 0; background: none; }
     .movimiento .relato--gota .paso { align-self: center; justify-self: start; max-width: 44vw; margin: 0; padding: 0; background: none; }
+    /* Portada: el título va encima de la flor ampliada. Un velo de papel lo separa del dibujo
+       sin parecer una caja: se difumina hacia la derecha (fondo) y arriba y abajo (máscara,
+       solo dentro del relleno, así no toca el texto) */
+    .movimiento .relato--gota .paso--portada {
+      max-width: calc(44vw + 9rem); /* + el relleno del velo */
+      margin: 0 0 0 -3.5rem; padding: 5rem 5.5rem 4rem 3.5rem;
+      background: linear-gradient(to right, color-mix(in oklab, var(--color-papel) 93%, transparent) 70%, transparent);
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 3.5rem, #000 calc(100% - 3rem), transparent);
+      mask-image: linear-gradient(to bottom, transparent, #000 3.5rem, #000 calc(100% - 3rem), transparent);
+    }
     .movimiento .relato--gota .paso:not(.paso--portada) { max-width: 26rem; }
     /* Cap. 2: el eje sigue en el centro exacto; el paraguas se reduce para dejar sitio al texto */
     .movimiento .escena--fija > .lamina--debajo > svg { width: min(80svh, 46vw); }
@@ -554,7 +568,8 @@
     .movimiento .escena--taller {
       /* align-items: flex-start: la mesa, más ancha que la pantalla, empieza en el borde izquierdo
          (centrada desbordaría por los dos lados y los primeros pasos quedarían fuera) */
-      height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+      /* safe center: si en pantallas bajas no cabe todo, se alinea arriba y el título no queda bajo la cabecera */
+      height: 100svh; display: flex; flex-direction: column; justify-content: center; justify-content: safe center; align-items: flex-start;
       padding: calc(var(--alto-cabecera) + 1rem) 0 2rem; overflow: hidden;
     }
     .movimiento .cabeza--taller { margin: 0 0 2.5rem; width: 100%; max-width: none; padding-inline: 4vw; }
