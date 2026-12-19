@@ -49,10 +49,6 @@
   0%, 100% { opacity: .55; transform: translate(-30%, -35%) scale(1); }
   50%      { opacity: .95; transform: translate(-22%, -30%) scale(1.15); }
 }
-@keyframes invita-bajar {
-  0%, 100% { transform: translateY(0); opacity: .55; }
-  50%      { transform: translateY(.45rem); opacity: 1; }
-}
 @keyframes lluvia {
   from { background-position: 0 0, 0 0; }
   to   { background-position: -60px 600px, -30px 400px; }
@@ -267,8 +263,6 @@
     font: 600 .875rem/1.2 var(--font-texto); letter-spacing: .1em; text-transform: uppercase; color: var(--color-indigo);
   }
   .termino [lang] { font-size: 1.5rem; letter-spacing: .1em; color: var(--color-bermellon); text-transform: none; }
-  .indicacion { margin-top: 2.5rem; font: 600 .875rem/1 var(--font-texto); letter-spacing: .12em; text-transform: uppercase; color: var(--color-tinta-suave); display: none; }
-  .indicacion::after { content: "↓"; display: block; margin-top: .5rem; font-size: 1.1rem; }
 
   /* La gota */
   .gota {
@@ -493,7 +487,6 @@
    MOVIMIENTO — solo con html.movimiento (JS activo y sin reduced-motion)
    ========================================================================== */
 @layer movimiento {
-  .movimiento .indicacion { display: block; animation: invita-bajar 2.2s ease-in-out infinite; }
   .movimiento .gota::after { animation: brillo-gota 3.2s ease-in-out infinite; }
 
   /* Escenas fijadas a pantalla completa (capítulos 1, 2, 4 y 6, con la clase .escena--fija).
